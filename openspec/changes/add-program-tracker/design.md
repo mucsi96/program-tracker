@@ -132,8 +132,11 @@ published as immutable and these files have no content hash, so they live in a v
   it and shows the reason, since retrying can't help. Anything else, including 401, keeps it. Newer sends of
   the same name replace the file.
 - `ureq` with rustls does the HTTPS: small, blocking, and the launcher already sends from a thread.
-- Address and token are in `~/.config/program-tracker.json` (`{"url", "token"}`, mode 600), like the
-  KOReader plugin's JSON config.
+- Host name and token are in `~/.env` of the kiosk user (`PROGRAM_TRACKER_HOST`, `PROGRAM_TRACKER_TOKEN`,
+  mode 600); variables already set in the environment win. The file is outside the clone, so it can't be
+  committed to the public repo. The host is only a name and the connection is always HTTPS. The file is
+  read for every delivery. While it is missing or incomplete, programs wait in the outbox, the menu says
+  what is wrong when sending, and listing and running still work.
 - Fuse writes the screen itself: after its main loop ends and before `fuse_end()`, the patch calls
   `screenshot_write()` with the normal scaler to `$FUSE_SAVE_DIR/.last-screen.png`. Fuse 1.8.0 already has
   this function when built with libpng, which the setup installs. The launcher deletes the file before
@@ -157,8 +160,9 @@ published as immutable and these files have no content hash, so they live in a v
 
 ## Migration Plan
 
-The Spectrum keeps pushing to GitHub until group 4 is installed on the Pi. Programs can then be sent once
-more to appear in Program Tracker. Rolling the launcher back restores the old way.
+The launcher reaches `zx-spectrum`'s `main` in one pull request, mucsi96/zx-spectrum#5, that already sends to
+Program Tracker, so the git approach isn't merged first. The Spectrum keeps the launcher it has until group 4 is
+installed on the Pi. Programs can then be sent once more to appear in Program Tracker.
 
 ## Open Questions
 

@@ -26,7 +26,7 @@ utilities named below.
 
 ## 4. Send from the Spectrum (zx-spectrum PR)
 
-- [ ] 4.1 In `zx-spectrum`, once `spectrum-launcher` is on `main`, replace `share.rs` with the outbox and HTTPS client from design.md, sending the listing and the self-starting tape; unit tests against a local HTTP listener for sent, offline then delivered, replaced by a newer send, refused as invalid, and token not accepted; update the README's setup (config file instead of git and a deploy key); verify it builds with Rust 1.85
+- [x] 4.1 In `zx-spectrum`, in the pull request that adds `spectrum-launcher` (mucsi96/zx-spectrum#5), replace `share.rs` with the outbox and HTTPS client from design.md, sending the listing and the self-starting tape; unit tests against a local HTTP listener for sent, offline then delivered, replaced by a newer send, refused as invalid, and token not accepted; update the README's setup (`~/.env` instead of git and a deploy key); verify it builds with Rust 1.85
 - [ ] 4.2 Install it on the Pi with a token from Settings > Devices, and verify in production "Sent" and "No connection" with real programs; tick this group in a PR that links the zx-spectrum PR
 
 ## 5. Highlight the listing
