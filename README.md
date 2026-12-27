@@ -13,6 +13,17 @@ It starts with Sinclair BASIC. Other languages can follow.
 Status: planned. The work is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in
 `openspec/` and built in small, reviewed steps (see `AGENTS.md`).
 
+## Development
+
+Install Rust and Node at the versions in `server/rust-toolchain.toml` and `.nvmrc`, and Podman. Then:
+
+```bash
+scripts/install_dependencies.sh  # each package's dependencies and the test browser
+scripts/pod_up.sh                # builds the server and starts the test pod
+(cd test && npm test)            # runs the tests against the pod
+scripts/pod_down.sh
+```
+
 ## License
 
 [MIT](LICENSE)
