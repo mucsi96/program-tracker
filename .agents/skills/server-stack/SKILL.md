@@ -102,12 +102,12 @@ forward-only. Regenerate `schema.rs` and commit it with the migration.
 ## CSRF
 
 The gateway keeps the session in a cookie and adds the bearer token, so the API checks where a
-browser request came from. `SecFetchLayer::default()` (`tower-sec-fetch`) wraps the `/api` router
-only. It rejects requests whose Fetch Metadata says another origin or a sibling subdomain sent
-them. Requests without Fetch Metadata (non-browser clients) pass and still need a token. A route
-other origins must reach, is exempted by exact path with `.allowing([...])`. The devices' submission endpoint
-needs no exemption: devices are not browsers and send no Fetch Metadata. It authenticates in its own
-extractor with a device token, never with a platform token. There is no CSRF token or cookie.
+browser request came from. `SecFetchLayer` (`tower-sec-fetch`) with `reject_missing_metadata()`
+wraps the `/api` router only. It accepts only requests whose `Sec-Fetch-Site` is `same-origin` or
+`none`, so another origin, a sibling subdomain and a request without Fetch Metadata all get 403. A
+route that non-browser clients must reach, which is only the devices' submission endpoint, is
+exempted by exact path with `.allowing([...])` and authenticates in its own extractor (see `auth`).
+There is no CSRF token or cookie.
 
 ## Errors and the wire format
 

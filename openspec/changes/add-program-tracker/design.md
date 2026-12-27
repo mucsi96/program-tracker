@@ -86,6 +86,9 @@ p07, checked by its own extractor. The token itself follows Film Tracker's exten
 base64url, only the SHA-256 stored. Learn Language encrypts its tokens so they can be shown again; that is
 not needed here, because a lost token is simply replaced.
 
+The CSRF layer rejects `/api` requests without Fetch Metadata, as in Learn Language. The Spectrum is no browser
+and sends none, so exactly `/api/device/submissions` is exempt from the layer. See the `auth` skill.
+
 ### Highlighting: our own small lexer
 
 General highlighters ship grammars for generic BASIC, not for Sinclair's keywords (`GO TO`, `INKEY$`,
