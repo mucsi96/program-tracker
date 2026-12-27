@@ -59,6 +59,8 @@ The project's own skills are committed:
   premature design or optimization, DRY, deep modules, modular design, strategic programming, TDD,
   functional style and the Boy Scout Rule. It also says which wins when the installed skills
   disagree. Follow it for every change.
+- `.agents/skills/auth` holds gateway sign-in, roles, device tokens and routes outside the session. Follow it
+  when setting a route's access or adding a role.
 - `.agents/skills/server-stack` holds the project's rules for `server/`: Axum 0.8 on Tokio, Hyper and
   Tower, Diesel (through `diesel-async`) on PostgreSQL and Serde. Axum is chosen for its tight integration with Tokio, Hyper
   and Tower, so cross-cutting concerns such as token validation (`axum-jwt-auth`) and CSRF
@@ -80,6 +82,7 @@ When filling in its templates, use these Program Tracker values:
 | --- | --- | --- |
 | Rust | `rust-best-practices` | apollographql/skills |
 | Rust server stack | `server-stack` (project rules for Axum 0.8 + Tower + Diesel on PostgreSQL + Serde, committed) | this repo |
+| Authentication | `auth` (gateway-managed sessions, bearer token, roles, device tokens, committed) | this repo |
 | Axum | `axum` (Axum 0.8 API: routing, extractors, middleware, tower-http, 0.7 → 0.8 migration) | melonask/axum-skills |
 | Rust backend / Tokio | `rust-tokio`, `rust-axum`, `rust-errors`, `rust-reliability`, `rust-observability`, `rust-security`, `rust-testing` | dankosik/rust-backend-skills |
 | Rust database | `rust-diesel` (schema, models, queries, transactions, migrations; the server runs them through `diesel-async`, see `server-stack`) | uswuth/rustoria |
