@@ -22,7 +22,7 @@ utilities named below.
 
 ## 3. Deploy to production
 
-- [ ] 3.1 Add the publish and deploy jobs, `scripts/deploy.sh`, `pull_kubeconfig.sh` and `prepare-client.mjs` with its test (namespace `program-tracker`, chart versions pinned from the chart index, resources from measured usage), and read the server's settings from Key Vault through workload identity when `AZURE_KEYVAULT_ENDPOINT` is set, as Daily News does, and from environment variables otherwise; verify on merge that the pod is ready, the empty list shows after sign-in, a `curl` submission with a real device token arrives, and one without a token gets 401 instead of a sign-in redirect
+- [x] 3.1 Add the publish and deploy jobs, `scripts/deploy.sh`, `pull_kubeconfig.sh` and `prepare-client.mjs` with its test (namespace `program-tracker`, chart versions pinned from the chart index, resources from measured usage), and read the server's settings from Key Vault through workload identity when `AZURE_KEYVAULT_ENDPOINT` is set, as Daily News does, and from environment variables otherwise; verify on merge that the pod is ready, the empty list shows after sign-in, a `curl` submission with a real device token arrives, and one without a token gets 401 instead of a sign-in redirect
 
 ## 4. Send from the Spectrum (zx-spectrum PR)
 
