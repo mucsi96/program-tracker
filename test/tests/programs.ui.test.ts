@@ -77,7 +77,10 @@ test.describe("header", () => {
 
     const menu = page.getByRole("menu");
     await expect(menu).toContainText("Test User");
-    await expect(menu.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings/devices");
+    await menu.getByRole("menuitem", { name: "Settings" }).click();
+
+    await expect(page).toHaveURL("/settings/devices");
+    await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
   });
 
   test("the app's name leads to the list from an unknown address", async ({ page }) => {

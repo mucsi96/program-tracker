@@ -75,3 +75,33 @@ export async function createProgram({ name, versions = [{}] }: ProgramFixture): 
     client.release();
   }
 }
+
+export type DeviceTokenFixture = {
+  name: string;
+  /** ISO 8601; now unless given. */
+  createdAt?: string;
+  /** ISO 8601; never used unless given. */
+  lastUsedAt?: string;
+};
+
+/** Inserts the record of a device token that nobody holds. */
+export async function createDeviceToken({ name, createdAt, lastUsedAt }: DeviceTokenFixture): Promise<{ id: string }> {
+  const {
+    rows: [row],
+  } = await pool.query<{ id: string }>(
+    `INSERT INTO program_tracker.device_tokens (name, token_hash, created_at, last_used_at)
+     VALUES ($1, sha256(gen_random_uuid()::text::bytea), coalesce($2, now()), $3)
+     RETURNING id`,
+    [name, createdAt ?? null, lastUsedAt ?? null],
+  );
+  return row;
+}
+
+/** Every column of the stored device tokens, except the generated id and creation time. */
+export async function getDeviceTokens(): Promise<Record<string, unknown>[]> {
+  const { rows } = await pool.query<{ token: Record<string, unknown> }>(
+    `SELECT to_jsonb(t) - 'id' - 'created_at' AS token
+     FROM program_tracker.device_tokens t ORDER BY created_at`,
+  );
+  return rows.map(({ token }) => token);
+}

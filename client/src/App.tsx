@@ -9,6 +9,7 @@ import { usePathname } from "@/lib/location"
 import { ProfileMenu } from "@/profile/ProfileMenu"
 import { ProgramPage } from "@/programs/ProgramPage"
 import { ProgramsPage } from "@/programs/ProgramsPage"
+import { SettingsPage } from "@/settings/SettingsPage"
 
 export function App() {
   const pathname = usePathname()
@@ -36,6 +37,7 @@ const programPath = /^\/programs\/([^/]+)(?:\/versions\/(\d+))?$/
 
 function Page({ pathname }: { pathname: string }) {
   if (pathname === "/") return <ProgramsPage />
+  if (pathname === "/settings/devices") return <SettingsPage />
 
   const program = programPath.exec(pathname)
   if (program) {
