@@ -17,8 +17,8 @@ utilities named below.
 ## 2. Register Program Tracker on the platform (p07 PR)
 
 - [x] 2.1 In `p07`, add `program_tracker.tf` from `film_tracker.tf` without the volumes and the TMDB secret: hostname `programs.<dns zone>`, schema `program_tracker`, API roles `readPrograms` and `manageDevices`, workload identity `program-tracker-api-workload-identity`, web registration, static website storage, and forward auth excluding exactly `POST /api/device/submissions` to `program-tracker-server`; verify `terraform plan` shows only additions
-- [ ] 2.2 In `p07`, add the schema to `backup.tf` (excluding `device_tokens`), to `scripts/postgres_shell.sh`, and the app to the Observatory inventory in `observatory.tf`; verify `terraform plan` shows only the expected changes
-- [ ] 2.3 Apply `p07` after the owner approves; verify the app's Key Vault contains `hostname`, `api-client-id`, `db-url`, `db-username`, `db-password`, `forward-auth-config`, `client-storage-config` and `k8s-config`; tick this group in a PR that links the p07 PRs
+- [x] 2.2 In `p07`, add the schema to `backup.tf` (excluding `device_tokens`), to `scripts/postgres_shell.sh`, and the app to the Observatory inventory in `observatory.tf`; verify `terraform plan` shows only the expected changes
+- [x] 2.3 Apply `p07` after the owner approves; verify the app's Key Vault contains `hostname`, `api-client-id`, `db-url`, `db-username`, `db-password`, `forward-auth-config`, `client-storage-config` and `k8s-config`; tick this group in a PR that links the p07 PRs
 
 ## 3. Deploy to production
 
