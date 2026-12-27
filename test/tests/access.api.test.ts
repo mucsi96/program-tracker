@@ -1,6 +1,7 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { beforeAll, describe, expect, test } from "vitest";
 import { getAccessToken } from "../auth.ts";
+import { createProgram } from "../db.ts";
 import { pod } from "../pod.ts";
 
 let token: string;
@@ -11,10 +12,11 @@ beforeAll(async () => {
 
 /** Requests the programs as the app does, unless the given headers say otherwise. */
 async function getPrograms({
+  path = "/api/programs",
   authorization = `Bearer ${token}`,
   site = "same-origin",
-}: { authorization?: string | null; site?: string | null } = {}) {
-  const response = await fetch(`${pod.baseUrl}/api/programs`, {
+}: { path?: string; authorization?: string | null; site?: string | null } = {}) {
+  const response = await fetch(`${pod.baseUrl}${path}`, {
     headers: {
       ...(authorization === null ? {} : { authorization }),
       // Only all three count as Fetch Metadata, and Node sends only the mode itself.
@@ -81,12 +83,15 @@ describe("sign-in", () => {
 
   test("Role is missing", async () => {
     const authorization = `Bearer ${await getAccessToken("no-read-role-e2e")}`;
+    const { id } = await createProgram({ name: "ratespiel" });
 
-    expect(await getPrograms({ authorization })).toEqual({
-      status: 403,
-      challenge: null,
-      body: JSON.stringify({ error: "Forbidden" }),
-    });
+    for (const path of ["/api/programs", `/api/programs/${id}`]) {
+      expect(await getPrograms({ path, authorization })).toEqual({
+        status: 403,
+        challenge: null,
+        body: JSON.stringify({ error: "Forbidden" }),
+      });
+    }
   });
 });
 
