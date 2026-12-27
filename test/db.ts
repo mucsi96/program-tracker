@@ -1,5 +1,6 @@
 // Node only: direct access to the test pod's PostgreSQL, for arranging and
 // resetting state.
+import { createHash, randomBytes } from "node:crypto";
 import pg from "pg";
 import { pod } from "./pod.ts";
 
@@ -76,6 +77,24 @@ export async function createProgram({ name, versions = [{}] }: ProgramFixture): 
   }
 }
 
+export type StoredVersion = {
+  name: string;
+  number: number;
+  listing: string;
+  tape: Buffer | null;
+  screenshot: Buffer | null;
+};
+
+/** Every stored version, by program name and number. */
+export async function getVersions(): Promise<StoredVersion[]> {
+  const { rows } = await pool.query<StoredVersion>(
+    `SELECT p.name, v.number, v.listing, v.tape, v.screenshot
+     FROM program_tracker.programs p LEFT JOIN program_tracker.program_versions v ON v.program_id = p.id
+     ORDER BY p.name, v.number`,
+  );
+  return rows;
+}
+
 export type DeviceTokenFixture = {
   name: string;
   /** ISO 8601; now unless given. */
@@ -84,17 +103,22 @@ export type DeviceTokenFixture = {
   lastUsedAt?: string;
 };
 
-/** Inserts the record of a device token that nobody holds. */
-export async function createDeviceToken({ name, createdAt, lastUsedAt }: DeviceTokenFixture): Promise<{ id: string }> {
+/** Inserts the record of a new device token and returns the token too. */
+export async function createDeviceToken({
+  name,
+  createdAt,
+  lastUsedAt,
+}: DeviceTokenFixture): Promise<{ id: string; token: string }> {
+  const token = randomBytes(32).toString("base64url");
   const {
-    rows: [row],
+    rows: [{ id }],
   } = await pool.query<{ id: string }>(
     `INSERT INTO program_tracker.device_tokens (name, token_hash, created_at, last_used_at)
-     VALUES ($1, sha256(gen_random_uuid()::text::bytea), coalesce($2, now()), $3)
+     VALUES ($1, $2, coalesce($3, now()), $4)
      RETURNING id`,
-    [name, createdAt ?? null, lastUsedAt ?? null],
+    [name, createHash("sha256").update(token).digest(), createdAt ?? null, lastUsedAt ?? null],
   );
-  return row;
+  return { id, token };
 }
 
 /** Every column of the stored device tokens, except the generated id and creation time. */

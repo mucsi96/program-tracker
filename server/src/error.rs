@@ -10,14 +10,17 @@ type Source = Box<dyn std::error::Error + Send + Sync>;
 /// Every failure a request can end in. The response never carries the source.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    #[error("bad request")]
-    BadRequest,
+    /// Says what is wrong with the request.
+    #[error("bad request: {0}")]
+    BadRequest(&'static str),
     #[error("missing or invalid access token")]
     Unauthorized,
     #[error("access token lacks the required scope or role")]
     Forbidden,
     #[error("not found")]
     NotFound,
+    #[error("the request is too large")]
+    TooLarge,
     #[error("a dependency is unavailable: {0}")]
     Unavailable(Source),
     #[error("internal error: {0}")]
@@ -48,10 +51,13 @@ impl From<PathRejection> for AppError {
     }
 }
 
-/// The body is not the JSON the route expects.
+/// The body is over the route's limit or not the JSON the route expects.
 impl From<JsonRejection> for AppError {
-    fn from(_: JsonRejection) -> Self {
-        Self::BadRequest
+    fn from(rejection: JsonRejection) -> Self {
+        match rejection.status() {
+            StatusCode::PAYLOAD_TOO_LARGE => Self::TooLarge,
+            _ => Self::BadRequest("Bad request"),
+        }
     }
 }
 
@@ -63,10 +69,11 @@ struct ErrorBody {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, error) = match &self {
-            Self::BadRequest => (StatusCode::BAD_REQUEST, "Bad request"),
+            Self::BadRequest(message) => (StatusCode::BAD_REQUEST, *message),
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "Unauthorized"),
             Self::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
             Self::NotFound => (StatusCode::NOT_FOUND, "Not found"),
+            Self::TooLarge => (StatusCode::PAYLOAD_TOO_LARGE, "The request is too large"),
             Self::Unavailable(_) => {
                 tracing::warn!(error = %self);
                 (StatusCode::SERVICE_UNAVAILABLE, "Service unavailable")

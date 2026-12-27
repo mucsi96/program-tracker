@@ -27,13 +27,17 @@ pub fn app(state: AppState) -> Router {
     // Browsers send Fetch Metadata the page cannot forge, so requests another
     // site makes with the user's gateway session are rejected (CSRF). Requests
     // without it are rejected too: a browser that omits it can't be told apart
-    // from a sibling-origin form post.
+    // from a sibling-origin form post. Only the devices' route is exempt: a
+    // Spectrum sends none, and a browser never holds its token.
     let api = Router::new()
         .merge(programs::routes())
         .merge(devices::routes())
-        .layer(SecFetchLayer::new(|policy| {
-            policy.reject_missing_metadata();
-        }));
+        .layer(
+            SecFetchLayer::new(|policy| {
+                policy.reject_missing_metadata();
+            })
+            .allowing([programs::SUBMISSION_PATH]),
+        );
     Router::new()
         .merge(health::routes())
         .nest("/api", api)
