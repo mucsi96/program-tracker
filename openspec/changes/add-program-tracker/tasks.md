@@ -31,7 +31,7 @@ utilities named below.
 
 ## 5. Highlight the listing
 
-- [ ] 5.1 Add `sinclairBasic.ts` and use it in `Listing.tsx` with the syntax colors from `DESIGN.md`. The lexer is a complex utility: test it first with table-driven unit tests for the scenarios of "Highlighted Sinclair BASIC", keywords next to names and digits, `GO TO` and `GOTO`, `BIN`, decimals and exponents, and unclosed strings, each also checking that the text is unchanged; one `ui` test checks that the listing reads as submitted
+- [x] 5.1 Add `sinclairBasic.ts` and use it in `Listing.tsx` with the syntax colors from `DESIGN.md`. The lexer is a complex utility: test it first with table-driven unit tests for the scenarios of "Highlighted Sinclair BASIC", keywords next to names and digits, `GO TO` and `GOTO`, `BIN`, decimals and exponents, and unclosed strings, each also checking that the text is unchanged; one `ui` test checks that the listing reads as submitted
 
 ## 6. Show what the program did
 

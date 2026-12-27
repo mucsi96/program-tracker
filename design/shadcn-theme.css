@@ -74,6 +74,7 @@
   /* extra roles from DESIGN.md */
   --strong-foreground: var(--bt-text-strong);
   --link: var(--bt-link);
+  --link-hint: var(--bt-link-hint);
   --success: var(--bt-success);
   --success-foreground: var(--bt-text-on-brand);
   --success-active: var(--bt-success-hover);
@@ -140,6 +141,7 @@
 
   --color-strong-foreground: var(--strong-foreground);
   --color-link: var(--link);
+  --color-link-hint: var(--link-hint);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-active: var(--success-active);

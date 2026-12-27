@@ -35,9 +35,33 @@ test.describe("program page", () => {
     await expect.poll(() => listingText(page)).toBe(latest);
   });
 
+  test("Highlighted Sinclair BASIC reads as submitted", async ({ page }) => {
+    const text = [
+      "10 REM  Farben: PRINT 5",
+      '20 PRINT  "▛▜  \\{16}\\{2}\\a\\\\ GO TO 10";n',
+      "30   GO TO 20",
+      "",
+    ].join("\n");
+    const { id } = await createProgram({ name: "farben", versions: [{ listing: text }] });
+
+    await page.goto(`/programs/${id}`);
+
+    await expect.poll(() => listingText(page)).toBe(text);
+    // One of each kind: a keyword, a string, a number, a comment and a name.
+    const colors = await Promise.all(
+      ["PRINT", '"▛▜ \\{16}\\{2}\\a\\\\ GO TO 10"', "20", "Farben: PRINT 5", ";n"].map((part) =>
+        listing(page)
+          .getByText(part, { exact: true })
+          .last()
+          .evaluate((element) => getComputedStyle(element).color),
+      ),
+    );
+    expect(new Set(colors).size).toBe(colors.length);
+  });
+
   test("copies the listing", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    const text = '10 PRINT "Hallo"\n20   GO TO 10\n';
+    const text = '10 PRINT  "Hallo ▛▜\\{16}\\{2}\\a"\n20   GO TO 10\n';
     const { id } = await createProgram({ name: "hallo", versions: [{ listing: text }] });
     await page.goto(`/programs/${id}`);
 
