@@ -1,3 +1,4 @@
+use diesel::dsl::now;
 use diesel::{ExpressionMethods, QueryDsl, QueryResult, Queryable, Selectable, SelectableHelper};
 use diesel_async::{AsyncPgConnection, RunQueryDsl};
 use serde::Serialize;
@@ -49,4 +50,14 @@ pub async fn delete(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<()> {
         .execute(conn)
         .await?;
     Ok(())
+}
+
+/// Sets the last use of the token with this hash to now. False when there is none.
+pub async fn record_use(conn: &mut AsyncPgConnection, token_hash: &[u8]) -> QueryResult<bool> {
+    let updated =
+        diesel::update(device_tokens::table.filter(device_tokens::token_hash.eq(token_hash)))
+            .set(device_tokens::last_used_at.eq(now))
+            .execute(conn)
+            .await?;
+    Ok(updated > 0)
 }

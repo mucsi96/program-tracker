@@ -1,13 +1,15 @@
 use diesel::dsl::{count, max};
+use diesel::upsert::excluded;
 use diesel::{
-    ExpressionMethods, NullableExpressionMethods, OptionalExtension, QueryDsl, QueryResult,
-    Queryable,
+    AsChangeset, ExpressionMethods, NullableExpressionMethods, OptionalEmptyChangesetExtension,
+    OptionalExtension, QueryDsl, QueryResult, Queryable,
 };
-use diesel_async::{AsyncPgConnection, RunQueryDsl};
+use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
 use serde::Serialize;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use super::submission::Submission;
 use crate::schema::program_tracker::{program_versions, programs};
 
 /// A program in the list, without its listings.
@@ -90,4 +92,75 @@ pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<
         language,
         versions,
     }))
+}
+
+/// What a submission did, with the number of the version that now holds it.
+pub enum Stored {
+    NewVersion(i32),
+    Unchanged(i32),
+}
+
+/// The files a submission carries. `None` leaves the stored one as it is.
+#[derive(AsChangeset)]
+#[diesel(table_name = program_versions)]
+struct Files<'a> {
+    tape: Option<&'a [u8]>,
+    screenshot: Option<&'a [u8]>,
+}
+
+/// Adds the submission as the program's next version. If its listing is the
+/// latest version's, only the files it carries replace that version's.
+pub async fn submit(conn: &mut AsyncPgConnection, submission: &Submission) -> QueryResult<Stored> {
+    let files = Files {
+        tape: submission.tape.as_deref(),
+        screenshot: submission.screenshot.as_deref(),
+    };
+    conn.transaction(async |conn| {
+        // The update changes nothing, but unlike DO NOTHING it locks the row
+        // until the commit, so no other submission takes the same number.
+        let program_id: Uuid = diesel::insert_into(programs::table)
+            .values((
+                programs::name.eq(&submission.name),
+                programs::language.eq(submission.language.as_str()),
+            ))
+            .on_conflict((programs::language, programs::name))
+            .do_update()
+            .set(programs::name.eq(excluded(programs::name)))
+            .returning(programs::id)
+            .get_result(conn)
+            .await?;
+        let latest: Option<(Uuid, i32, bool)> = program_versions::table
+            .filter(program_versions::program_id.eq(program_id))
+            .order(program_versions::number.desc())
+            .select((
+                program_versions::id,
+                program_versions::number,
+                program_versions::listing.eq(&submission.listing),
+            ))
+            .first(conn)
+            .await
+            .optional()?;
+
+        if let Some((version_id, number, true)) = latest {
+            diesel::update(program_versions::table.find(version_id))
+                .set(files)
+                .execute(conn)
+                .await
+                .optional_empty_changeset()?;
+            return Ok(Stored::Unchanged(number));
+        }
+        let number = latest.map_or(1, |(_, number, _)| number + 1);
+        diesel::insert_into(program_versions::table)
+            .values((
+                program_versions::program_id.eq(program_id),
+                program_versions::number.eq(number),
+                program_versions::listing.eq(&submission.listing),
+                program_versions::tape.eq(files.tape),
+                program_versions::screenshot.eq(files.screenshot),
+            ))
+            .execute(conn)
+            .await?;
+        Ok(Stored::NewVersion(number))
+    })
+    .await
 }

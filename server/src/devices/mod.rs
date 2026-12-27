@@ -1,9 +1,12 @@
 //! The devices that submit programs: the owner creates, lists and revokes
 //! their tokens. A token is shown once, at creation; only its SHA-256 is stored.
+//! Devices authenticate with it through `DeviceTokenHolder`.
 
 mod store;
 
+use axum::extract::{FromRef, FromRequestParts};
 use axum::http::StatusCode;
+use axum::http::request::Parts;
 use axum::routing::{delete, get};
 use axum::{Json, Router};
 use base64::Engine;
@@ -13,8 +16,8 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::AppState;
-use crate::auth::ManageDevices;
-use crate::db::DbConn;
+use crate::auth::{ManageDevices, bearer_token};
+use crate::db::{DbConn, DbPool};
 use crate::error::AppError;
 use crate::extract::{self, Path};
 
@@ -83,6 +86,28 @@ async fn revoke(
 ) -> Result<StatusCode, AppError> {
     store::delete(&mut conn, id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// Extracting it proves the caller holds a device token, and records its use.
+/// Any other token, a sign-in's included, is unauthorized.
+pub struct DeviceTokenHolder;
+
+impl<S> FromRequestParts<S> for DeviceTokenHolder
+where
+    DbPool: FromRef<S>,
+    S: Send + Sync,
+{
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, AppError> {
+        let bearer = bearer_token(parts).await?;
+        let DbConn(mut conn) = DbConn::from_request_parts(parts, state).await?;
+        if store::record_use(&mut conn, &hash(bearer.token())).await? {
+            Ok(Self)
+        } else {
+            Err(AppError::Unauthorized)
+        }
+    }
 }
 
 /// 32 random bytes from the operating system, base64url-encoded.

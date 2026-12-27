@@ -144,9 +144,14 @@ where
     Auth: FromRef<S>,
     S: Send + Sync,
 {
-    let TypedHeader(Authorization(bearer)) =
-        TypedHeader::<Authorization<Bearer>>::from_request_parts(parts, state)
-            .await
-            .map_err(|_| AppError::Unauthorized)?;
+    let bearer = bearer_token(parts).await?;
     Auth::from_ref(state).authorize(bearer.token(), role).await
+}
+
+/// The request's bearer token, not verified yet.
+pub async fn bearer_token(parts: &mut Parts) -> Result<Bearer, AppError> {
+    TypedHeader::<Authorization<Bearer>>::from_request_parts(parts, &())
+        .await
+        .map(|TypedHeader(Authorization(bearer))| bearer)
+        .map_err(|_| AppError::Unauthorized)
 }
