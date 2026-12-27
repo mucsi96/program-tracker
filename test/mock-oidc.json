@@ -9,6 +9,22 @@
       "api_scope": null,
       "allowed_users": ["owner"],
       "roles": { "owner": ["readPrograms", "manageDevices"] }
+    },
+    "no-read-role-e2e": {
+      "secret": "no-read-role-e2e-secret",
+      "redirect_uri": "http://localhost/test",
+      "api_audience": "mock-api-client-id",
+      "api_scope": null,
+      "allowed_users": ["owner"],
+      "roles": { "owner": ["manageDevices"] }
+    },
+    "other-api-e2e": {
+      "secret": "other-api-e2e-secret",
+      "redirect_uri": "http://localhost/test",
+      "api_audience": "other-api-client-id",
+      "api_scope": null,
+      "allowed_users": ["owner"],
+      "roles": { "owner": ["readPrograms", "manageDevices"] }
     }
   }
 }

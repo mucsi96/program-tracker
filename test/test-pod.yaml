@@ -102,6 +102,10 @@ spec:
           value: postgres
         - name: DB_PASSWORD
           value: postgres
+        - name: OIDC_ISSUER
+          value: http://localhost:8153/default
+        - name: API_CLIENT_ID
+          value: mock-api-client-id
       livenessProbe:
         exec:
           command: ["/app/program-tracker-server", "--healthcheck"]

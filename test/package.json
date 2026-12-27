@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "npm run test:api && npm run test:ui",
-    "test:api": "vitest run --passWithNoTests",
-    "test:ui": "playwright test --pass-with-no-tests",
+    "test:api": "vitest run",
+    "test:ui": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

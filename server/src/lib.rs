@@ -1,21 +1,38 @@
 use axum::Router;
 use axum::extract::FromRef;
+use tower_sec_fetch::SecFetchLayer;
 
+use crate::auth::Auth;
 use crate::db::DbPool;
 
+pub mod auth;
 pub mod config;
 pub mod db;
 pub mod error;
 mod health;
+mod programs;
 pub mod schema;
 
 /// What handlers share. Each field is extracted on its own with `State<T>`.
 #[derive(Clone, FromRef)]
 pub struct AppState {
     pub pool: DbPool,
+    pub auth: Auth,
 }
 
 /// Every route.
 pub fn app(state: AppState) -> Router {
-    Router::new().merge(health::routes()).with_state(state)
+    // Browsers send Fetch Metadata the page cannot forge, so requests another
+    // site makes with the user's gateway session are rejected (CSRF). Requests
+    // without it are rejected too: a browser that omits it can't be told apart
+    // from a sibling-origin form post.
+    let api = Router::new()
+        .merge(programs::routes())
+        .layer(SecFetchLayer::new(|policy| {
+            policy.reject_missing_metadata();
+        }));
+    Router::new()
+        .merge(health::routes())
+        .nest("/api", api)
+        .with_state(state)
 }
