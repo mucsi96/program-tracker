@@ -8,6 +8,7 @@ use crate::db::DbPool;
 pub mod auth;
 pub mod config;
 pub mod db;
+mod devices;
 pub mod error;
 mod extract;
 mod health;
@@ -29,6 +30,7 @@ pub fn app(state: AppState) -> Router {
     // from a sibling-origin form post.
     let api = Router::new()
         .merge(programs::routes())
+        .merge(devices::routes())
         .layer(SecFetchLayer::new(|policy| {
             policy.reject_missing_metadata();
         }));

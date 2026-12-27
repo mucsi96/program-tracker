@@ -9,7 +9,7 @@ const issuer = `${pod.oidcUrl}/default`;
  * The clients registered in mock-oidc.json, each with the secret `<id>-secret`.
  * The first stands for the app; the others get tokens the server must refuse.
  */
-type Client = "program-tracker-e2e" | "no-read-role-e2e" | "other-api-e2e";
+type Client = "program-tracker-e2e" | "no-read-role-e2e" | "no-manage-role-e2e" | "other-api-e2e";
 // Only compared by the mock; the helper never follows the redirect.
 const redirectUri = "http://localhost/test";
 

@@ -18,6 +18,14 @@
       "allowed_users": ["owner"],
       "roles": { "owner": ["manageDevices"] }
     },
+    "no-manage-role-e2e": {
+      "secret": "no-manage-role-e2e-secret",
+      "redirect_uri": "http://localhost/test",
+      "api_audience": "mock-api-client-id",
+      "api_scope": null,
+      "allowed_users": ["owner"],
+      "roles": { "owner": ["readPrograms"] }
+    },
     "other-api-e2e": {
       "secret": "other-api-e2e-secret",
       "redirect_uri": "http://localhost/test",
