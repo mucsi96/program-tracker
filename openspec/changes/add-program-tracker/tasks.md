@@ -12,7 +12,7 @@ utilities named below.
 - [x] 1.4 Add `GET /api/programs/{id}` and the program page with the plain listing, copy button, exact date, and versions at their own address; test-first with `ui` tests for "Open a program", "Unknown program" and "Look at the first version"
 - [x] 1.5 Add device tokens: `GET`, `POST` and `DELETE /api/device-tokens` (role `manageDevices`) and Settings > Devices, from Film Tracker's extension keys; test-first with `ui` tests for "Token is shown once", "Name is required" and revoking, and a check of "Database holds no token"
 - [x] 1.6 Add `POST /api/device/submissions` with the `DeviceTokenHolder` extractor and the CSRF exemption for its exact path, validation, versioning, and storage of tape and screenshot; test-first through `submitProgram()` for every scenario of "Submit a program", "Sending again adds a version", "Sending an unchanged program adds nothing" (its screenshot scenarios read the database until 6.1), "Invalid submissions are refused", "Revoked token is refused", "Last use is shown" and "Device tokens and sign-ins are not interchangeable", and two submissions at once getting different numbers
-- [ ] 1.7 Add `.github/workflows/pipeline.yml` (check-server, build-server-image, build-client, test-e2e; no publish or deploy yet) and `.github/dependabot.yml`; verify the pipeline is green on the PR
+- [x] 1.7 Add `.github/workflows/pipeline.yml` (check-server, build-server-image, build-client, test-e2e; no publish or deploy yet) and `.github/dependabot.yml`; verify the pipeline is green on the PR
 
 ## 2. Register Program Tracker on the platform (p07 PR)
 
