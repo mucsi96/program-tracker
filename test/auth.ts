@@ -5,17 +5,20 @@ import type { BrowserContext } from "@playwright/test";
 import { pod } from "./pod.ts";
 
 const issuer = `${pod.oidcUrl}/default`;
-// The client registered in mock-oidc.json.
-const clientId = "program-tracker-e2e";
-const clientSecret = "program-tracker-e2e-secret";
+/**
+ * The clients registered in mock-oidc.json, each with the secret `<id>-secret`.
+ * The first stands for the app; the others get tokens the server must refuse.
+ */
+type Client = "program-tracker-e2e" | "no-read-role-e2e" | "other-api-e2e";
 // Only compared by the mock; the helper never follows the redirect.
 const redirectUri = "http://localhost/test";
 
 /**
  * Runs the authorization code flow with PKCE, which the mock approves without
- * a login. The token has the owner's roles, `readPrograms` and `manageDevices`.
+ * a login. By default the token has the owner's roles, `readPrograms` and
+ * `manageDevices`.
  */
-export async function getAccessToken(): Promise<string> {
+export async function getAccessToken(clientId: Client = "program-tracker-e2e"): Promise<string> {
   const verifier = randomBytes(32).toString("base64url");
   const authorize = new URL(`${issuer}/authorize`);
   authorize.search = new URLSearchParams({
@@ -40,7 +43,7 @@ export async function getAccessToken(): Promise<string> {
     body: new URLSearchParams({
       grant_type: "authorization_code",
       client_id: clientId,
-      client_secret: clientSecret,
+      client_secret: `${clientId}-secret`,
       redirect_uri: redirectUri,
       code,
       code_verifier: verifier,

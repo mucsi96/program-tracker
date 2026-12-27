@@ -19,8 +19,9 @@ Install Rust and Node at the versions in `server/rust-toolchain.toml` and `.nvmr
 
 ```bash
 scripts/install_dependencies.sh  # each package's dependencies and the test browser
-scripts/pod_up.sh                # builds the server and starts the test pod
-(cd test && npm test)            # runs the tests against the pod
+scripts/pod_up.sh                # builds the server and the client, starts the test pod
+(cd client && npm test)          # unit tests
+(cd test && npm test)            # end-to-end tests against the pod
 scripts/pod_down.sh
 ```
 

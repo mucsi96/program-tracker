@@ -16,14 +16,24 @@ cd "$PROJECT_DIR"
 
 SERVER_IMAGE="localhost/program-tracker-server:test"
 if [ "${SKIP_BUILD:-}" = "1" ]; then
-  echo "Skipping image build (SKIP_BUILD=1)..."
+  echo "Skipping the image and client builds (SKIP_BUILD=1)..."
 else
-  echo "Building the server image..."
+  echo "Building the server image and the client..."
   IID_FILE="$(mktemp)"
   trap 'rm -f "$IID_FILE"' EXIT
-  podman build --iidfile "$IID_FILE" -t "$SERVER_IMAGE" "$PROJECT_DIR/server"
+  podman build --iidfile "$IID_FILE" -t "$SERVER_IMAGE" "$PROJECT_DIR/server" &
+  server_build=$!
+  (cd "$PROJECT_DIR/client" && npm ci && npm run build) &
+  client_build=$!
+  wait "$server_build"
+  wait "$client_build"
   # The pod runs this build by its ID, even when another checkout moves the tag meanwhile.
   SERVER_IMAGE="$(cat "$IID_FILE")"
+fi
+
+if [ ! -f "$PROJECT_DIR/client/dist/index.html" ]; then
+  echo "client/dist has no build; run without SKIP_BUILD=1" >&2
+  exit 1
 fi
 
 echo "Cleaning up existing pod..."

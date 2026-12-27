@@ -35,4 +35,7 @@
 /test/.pod.yaml
 /test/test-results/
 /test/playwright-report/
+
+# Client
+/client/node_modules/
 /client/dist/

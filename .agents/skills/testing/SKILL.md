@@ -95,8 +95,8 @@ database, so they never run at the same time.
   token from the mock OIDC provider, adds it to every `/api/**` request with `context.route` and
   answers `/oauth2/userinfo`, standing in for the gateway. The server still verifies a real JWT.
   `signOut(context)` removes both. `api` tests send the token from `getAccessToken()` in the
-  `authorization` header, plus `sec-fetch-site: same-origin`, which Node's `fetch` omits and the
-  CSRF layer requires. Only `submitProgram()` sends no Fetch Metadata, as a device does.
+  `authorization` header, plus `sec-fetch-site: same-origin`, `sec-fetch-mode: cors` and
+  `sec-fetch-dest: empty`. The CSRF layer requires all three, and Node's `fetch` sends only the mode. Only `submitProgram()` sends no Fetch Metadata, as a device does.
 - **Ports and addresses.** `scripts/pod_up.sh` renders `test/test-pod.yaml` with this checkout's pod
   name into `test/.pod.yaml` (gitignored) and plays it with `--publish 127.0.0.1::<containerPort>`
   for Traefik (80), PostgreSQL (5432) and the mock OIDC provider (8153). Podman picks a free host
