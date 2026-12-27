@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/empty"
 import { usePathname } from "@/lib/location"
 import { ProfileMenu } from "@/profile/ProfileMenu"
+import { ProgramPage } from "@/programs/ProgramPage"
 import { ProgramsPage } from "@/programs/ProgramsPage"
 
 export function App() {
@@ -24,10 +25,30 @@ export function App() {
         <ProfileMenu />
       </header>
       <main className="mx-auto w-full max-w-7xl p-4 sm:p-6">
-        {pathname === "/" ? <ProgramsPage /> : <NotFound />}
+        <Page pathname={pathname} />
       </main>
     </div>
   )
+}
+
+/** `/programs/<id>`, or `/programs/<id>/versions/<number>` for one version. */
+const programPath = /^\/programs\/([^/]+)(?:\/versions\/(\d+))?$/
+
+function Page({ pathname }: { pathname: string }) {
+  if (pathname === "/") return <ProgramsPage />
+
+  const program = programPath.exec(pathname)
+  if (program) {
+    const [, id, number] = program
+    return (
+      <ProgramPage
+        id={id}
+        versionNumber={number ? Number(number) : undefined}
+      />
+    )
+  }
+
+  return <NotFound />
 }
 
 function NotFound() {

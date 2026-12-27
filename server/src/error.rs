@@ -1,4 +1,5 @@
 use axum::Json;
+use axum::extract::rejection::PathRejection;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use diesel_async::pooled_connection::bb8::RunError;
@@ -13,6 +14,8 @@ pub enum AppError {
     Unauthorized,
     #[error("access token lacks the required scope or role")]
     Forbidden,
+    #[error("not found")]
+    NotFound,
     #[error("a dependency is unavailable: {0}")]
     Unavailable(Source),
     #[error("internal error: {0}")]
@@ -32,6 +35,17 @@ impl From<diesel::result::Error> for AppError {
     }
 }
 
+/// An address whose parameters don't parse, such as an ID that is no UUID,
+/// names nothing. Any other rejection means the route is declared wrong.
+impl From<PathRejection> for AppError {
+    fn from(rejection: PathRejection) -> Self {
+        match rejection.status() {
+            StatusCode::BAD_REQUEST => Self::NotFound,
+            _ => Self::Internal(rejection.into()),
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct ErrorBody {
     error: &'static str,
@@ -42,6 +56,7 @@ impl IntoResponse for AppError {
         let (status, error) = match &self {
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "Unauthorized"),
             Self::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
+            Self::NotFound => (StatusCode::NOT_FOUND, "Not found"),
             Self::Unavailable(_) => {
                 tracing::warn!(error = %self);
                 (StatusCode::SERVICE_UNAVAILABLE, "Service unavailable")

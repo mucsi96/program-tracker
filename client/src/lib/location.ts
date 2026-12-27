@@ -5,9 +5,10 @@ export function usePathname(): string {
   return useSyncExternalStore(subscribe, () => window.location.pathname)
 }
 
-/** Goes to a page of the app without a reload. */
+/** Goes to a page of the app without a reload, and to its top. */
 export function navigate(path: string): void {
   window.history.pushState(null, "", path)
+  window.scrollTo(0, 0)
   listeners.forEach((listener) => listener())
 }
 

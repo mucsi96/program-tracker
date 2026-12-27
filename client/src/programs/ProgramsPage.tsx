@@ -10,7 +10,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
-import { usePrograms, type ProgramSummary } from "./api"
+import { languageNames, usePrograms, type ProgramSummary } from "./api"
 import { submissionDay } from "./submissionDay"
 
 export function ProgramsPage() {
@@ -64,10 +64,6 @@ function ProgramList() {
   )
 }
 
-const languageNames: Record<ProgramSummary["language"], string> = {
-  "sinclair-basic": "Sinclair BASIC",
-}
-
 function ProgramCard({
   program: { id, name, language, versionCount, submittedAt },
   now,
@@ -81,13 +77,19 @@ function ProgramCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-sm text-card-foreground"
+      className="relative flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-sm text-card-foreground hover:bg-accent has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring"
     >
       <h2
         id={titleId}
         className="font-heading text-base font-semibold wrap-anywhere text-strong-foreground"
       >
-        {name}
+        {/* The link covers the whole card. */}
+        <AppLink
+          href={`/programs/${id}`}
+          className="outline-none after:absolute after:inset-0"
+        >
+          {name}
+        </AppLink>
       </h2>
       <p className="text-muted-foreground">
         {languageNames[language]} · {versions}
