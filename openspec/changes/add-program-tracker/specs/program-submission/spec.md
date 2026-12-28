@@ -90,10 +90,13 @@ say what happened in one short sentence.
 - **THEN** the menu says the Spectrum is not connected to Program Tracker and to ask a grown-up
 - **AND** the program is kept and goes out once a valid token is configured
 
-### Requirement: The Spectrum keeps the last screen as the screenshot
+### Requirement: The Spectrum keeps the screen of a run as the screenshot
 
-When Fuse is closed, its last screen SHALL become the screenshot of the program saved last in that session,
-or of the program that was opened when none was saved. When neither applies, no screenshot SHALL be kept.
+A program's screenshot SHALL be the screen when it last stopped, or when Fuse was closed while it was still
+running. Listing or editing afterwards SHALL NOT change it. A program SHALL get the screenshot only if the
+code that ran is exactly the code saved under its name, whether it was saved before or after the run. Saving
+changed code without running it SHALL remove the program's earlier screenshot. Sending SHALL stay a separate
+step, with S.
 
 #### Scenario: Run, then close
 
@@ -103,6 +106,40 @@ or of the program that was opened when none was saved. When neither applies, no 
 
 #### Scenario: New program saved under a name
 
-- **GIVEN** he started with an empty Spectrum and saved "summe"
+- **GIVEN** he started with an empty Spectrum, saved "summe" and ran it
 - **WHEN** he closes Fuse
-- **THEN** the last screen belongs to "summe"
+- **THEN** the screen of that run belongs to "summe"
+
+#### Scenario: Back to the listing
+
+- **GIVEN** he opened "zaehlen", it printed 1 to 10, and he then listed it
+- **WHEN** he closes Fuse and sends "zaehlen"
+- **THEN** its screenshot in Program Tracker shows 1 to 10, not the listing
+
+#### Scenario: Stopped with BREAK
+
+- **GIVEN** he stopped a running program with BREAK and went back to its listing
+- **WHEN** he closes Fuse
+- **THEN** its screenshot shows the screen when it was stopped
+
+#### Scenario: Still running
+
+- **WHEN** he closes Fuse while the opened program runs
+- **THEN** its screenshot shows the screen at that moment
+
+#### Scenario: Changed but not saved
+
+- **GIVEN** he opened "zaehlen", changed it and ran it, but did not save it
+- **WHEN** he closes Fuse
+- **THEN** the screenshot of "zaehlen" is unchanged
+
+#### Scenario: Changed and saved without running
+
+- **GIVEN** "zaehlen" has a screenshot
+- **WHEN** he changes it, saves it without running it and closes Fuse
+- **THEN** "zaehlen" has no screenshot until its new code runs
+
+#### Scenario: Nothing ran
+
+- **WHEN** he opens Fuse, only looks at a listing and closes it
+- **THEN** no screenshot changes
