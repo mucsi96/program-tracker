@@ -2,8 +2,19 @@ import { Copy01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { lexSinclairBasic, type TokenKind } from "./sinclairBasic"
 
-/** A version's code, exactly as submitted, with a button that copies it. */
+/** The syntax colors of DESIGN.md. */
+const tokenColors: Record<TokenKind, string | undefined> = {
+  lineNumber: "text-muted-foreground",
+  keyword: "text-link-hint",
+  string: "text-success-soft",
+  number: "text-warn-soft",
+  comment: "text-muted-foreground",
+  text: undefined,
+}
+
+/** A version's code, highlighted but exactly as submitted, with a button that copies it. */
 export function Listing({ listing }: { listing: string }) {
   const [copyResult, setCopyResult] = useState("")
 
@@ -39,7 +50,13 @@ export function Listing({ listing }: { listing: string }) {
         </Button>
       </div>
       <pre className="rounded-xl border bg-card p-4 font-mono text-sm wrap-anywhere whitespace-pre-wrap text-card-foreground">
-        <code>{listing}</code>
+        <code>
+          {lexSinclairBasic(listing).map(({ kind, text }, index) => (
+            <span key={index} className={tokenColors[kind]}>
+              {text}
+            </span>
+          ))}
+        </code>
       </pre>
     </section>
   )
