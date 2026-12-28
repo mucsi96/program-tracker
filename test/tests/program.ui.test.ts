@@ -1,11 +1,13 @@
 import type { Page } from "@playwright/test";
-import { expectNoSidewaysScrolling } from "../app.ts";
+import { expectNoSidewaysScrolling, screenColor } from "../app.ts";
 import { signOut } from "../auth.ts";
 import { createProgram } from "../db.ts";
 import { expect, test } from "../fixtures.ts";
+import { colors, screenshot } from "../screenshot.ts";
 
 const listing = (page: Page) => page.getByRole("region", { name: "Listing" }).getByRole("code");
 const versions = (page: Page) => page.getByRole("navigation", { name: "Versions" }).getByRole("link");
+const screen = (page: Page) => page.getByRole("main").getByRole("img", { name: "Screen of ratespiel" });
 
 /** The listing's exact text; Playwright's text assertions ignore differences in white space. */
 const listingText = async (page: Page) => (await listing(page).allTextContents()).join();
@@ -18,8 +20,12 @@ test.describe("program page", () => {
     const { id } = await createProgram({
       name: "ratespiel",
       versions: [
-        { listing: "10 REM erster Versuch", submittedAt: "2026-12-20T10:00:00+01:00" },
-        { listing: latest, submittedAt: "2026-12-26T18:05:00+01:00" },
+        {
+          listing: "10 REM erster Versuch",
+          submittedAt: "2026-12-20T10:00:00+01:00",
+          screenshot: screenshot("red"),
+        },
+        { listing: latest, submittedAt: "2026-12-26T18:05:00+01:00", screenshot: screenshot("blue") },
       ],
     });
     await createProgram({ name: "summe" });
@@ -33,6 +39,7 @@ test.describe("program page", () => {
     await expect(main.getByText("Sinclair BASIC · version 2 of 2")).toBeVisible();
     await expect(main.getByText("yesterday (26 Dec 2026, 18:05)")).toBeVisible();
     await expect.poll(() => listingText(page)).toBe(latest);
+    await expect.poll(() => screenColor(screen(page))).toEqual(colors.blue);
   });
 
   test("Highlighted Sinclair BASIC reads as submitted", async ({ page }) => {
@@ -76,9 +83,9 @@ test.describe("program page", () => {
     const { id } = await createProgram({
       name: "ratespiel",
       versions: [
-        { listing: "10 REM eins", submittedAt: "2026-12-12T10:00:00+01:00" },
+        { listing: "10 REM eins", submittedAt: "2026-12-12T10:00:00+01:00", screenshot: screenshot("red") },
         { listing: "10 REM zwei", submittedAt: "2026-12-26T10:00:00+01:00" },
-        { listing: "10 REM drei", submittedAt: "2026-12-27T10:00:00+01:00" },
+        { listing: "10 REM drei", submittedAt: "2026-12-27T10:00:00+01:00", screenshot: screenshot("blue") },
       ],
     });
     await page.goto(`/programs/${id}`);
@@ -90,16 +97,31 @@ test.describe("program page", () => {
 
     await expect(page).toHaveURL(`/programs/${id}/versions/1`);
     await expect(listing(page)).toHaveText("10 REM eins");
+    await expect.poll(() => screenColor(screen(page))).toEqual(colors.red);
     await expect(first).toHaveAttribute("aria-current", "page");
     await expect(page.getByText("2 weeks ago (12 Dec 2026, 10:00)")).toBeVisible();
 
     await page.reload();
 
     await expect(listing(page)).toHaveText("10 REM eins");
+    await expect.poll(() => screenColor(screen(page))).toEqual(colors.red);
 
     await page.goBack();
 
     await expect(listing(page)).toHaveText("10 REM drei");
+    await expect.poll(() => screenColor(screen(page))).toEqual(colors.blue);
+  });
+
+  test("Program without a screenshot", async ({ page }) => {
+    const { id } = await createProgram({
+      name: "ratespiel",
+      versions: [{ screenshot: screenshot("red") }, { listing: "10 REM zwei" }],
+    });
+
+    await page.goto(`/programs/${id}`);
+
+    await expect(page.getByRole("main").getByText("No screenshot")).toBeVisible();
+    await expect(screen(page)).toHaveCount(0);
   });
 
   for (const [what, id] of [

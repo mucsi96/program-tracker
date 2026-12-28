@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
 import { languageNames, usePrograms, type ProgramSummary } from "./api"
+import { Screenshot } from "./Screenshot"
 import { submissionDay } from "./submissionDay"
 
 export function ProgramsPage() {
@@ -53,7 +54,7 @@ function ProgramList() {
   return (
     <ul
       aria-label="Programs"
-      className="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-4"
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(21rem,100%),1fr))] gap-4"
     >
       {programs.data.map((program) => (
         <li key={program.id} className="min-w-0">
@@ -65,7 +66,7 @@ function ProgramList() {
 }
 
 function ProgramCard({
-  program: { id, name, language, versionCount, submittedAt },
+  program: { id, name, language, versionCount, submittedAt, hasScreenshot },
   now,
 }: {
   program: ProgramSummary
@@ -77,28 +78,35 @@ function ProgramCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="relative flex h-full flex-col gap-1 rounded-xl border bg-card p-4 text-sm text-card-foreground hover:bg-accent has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring"
+      className="relative flex h-full flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground hover:bg-accent has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring"
     >
-      <h2
-        id={titleId}
-        className="font-heading text-base font-semibold wrap-anywhere text-strong-foreground"
-      >
-        {/* The link covers the whole card. */}
-        <AppLink
-          href={`/programs/${id}`}
-          className="outline-none after:absolute after:inset-0"
+      <Screenshot
+        programId={id}
+        programName={name}
+        version={{ number: versionCount, hasScreenshot }}
+      />
+      <div className="flex flex-col gap-1 border-t p-4">
+        <h2
+          id={titleId}
+          className="font-heading text-base font-semibold wrap-anywhere text-strong-foreground"
         >
-          {name}
-        </AppLink>
-      </h2>
-      <p className="text-muted-foreground">
-        {languageNames[language]} · {versions}
-      </p>
-      <p>
-        <time dateTime={submittedAt}>
-          {submissionDay(new Date(submittedAt), now)}
-        </time>
-      </p>
+          {/* The link covers the whole card. */}
+          <AppLink
+            href={`/programs/${id}`}
+            className="outline-none after:absolute after:inset-0"
+          >
+            {name}
+          </AppLink>
+        </h2>
+        <p className="text-muted-foreground">
+          {languageNames[language]} · {versions}
+        </p>
+        <p>
+          <time dateTime={submittedAt}>
+            {submissionDay(new Date(submittedAt), now)}
+          </time>
+        </p>
+      </div>
     </article>
   )
 }

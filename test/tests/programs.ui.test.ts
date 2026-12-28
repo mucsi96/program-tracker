@@ -1,10 +1,13 @@
 import type { Page } from "@playwright/test";
-import { expectNoSidewaysScrolling, textLines } from "../app.ts";
+import { expectNoSidewaysScrolling, screenColor, textLines } from "../app.ts";
 import { signOut } from "../auth.ts";
 import { createProgram } from "../db.ts";
 import { expect, test } from "../fixtures.ts";
+import { colors, screenshot } from "../screenshot.ts";
 
 const programCards = (page: Page) => page.getByRole("list", { name: "Programs" }).getByRole("article");
+const screen = (page: Page, name: string) =>
+  page.getByRole("article", { name }).getByRole("img", { name: `Screen of ${name}` });
 
 test.describe("program list", () => {
   test("Newest first", async ({ page }) => {
@@ -29,10 +32,32 @@ test.describe("program list", () => {
     await expect
       .poll(() => textLines(programCards(page)))
       .toEqual([
-        ["ratespiel", "Sinclair BASIC · 3 versions", "today"],
-        ["summe", "Sinclair BASIC · 2 versions", "6 days ago"],
-        ["zaehlen", "Sinclair BASIC · 1 version", "2 weeks ago"],
+        ["No screenshot", "ratespiel", "Sinclair BASIC · 3 versions", "today"],
+        ["No screenshot", "summe", "Sinclair BASIC · 2 versions", "6 days ago"],
+        ["No screenshot", "zaehlen", "Sinclair BASIC · 1 version", "2 weeks ago"],
       ]);
+  });
+
+  test("shows the screenshot of the latest version", async ({ page }) => {
+    await createProgram({
+      name: "ratespiel",
+      versions: [{ screenshot: screenshot("red") }, { screenshot: screenshot("blue") }],
+    });
+
+    await page.goto("/");
+
+    await expect.poll(() => screenColor(screen(page, "ratespiel"))).toEqual(colors.blue);
+    await expect(page.getByText("No screenshot")).toHaveCount(0);
+  });
+
+  test("Program without a screenshot", async ({ page }) => {
+    // Only the latest version counts.
+    await createProgram({ name: "summe", versions: [{ screenshot: screenshot("red") }, {}] });
+
+    await page.goto("/");
+
+    await expect(programCards(page).getByText("No screenshot")).toBeVisible();
+    await expect(screen(page, "summe")).toHaveCount(0);
   });
 
   test("No programs yet", async ({ page }) => {

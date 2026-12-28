@@ -17,3 +17,17 @@ export async function expectNoSidewaysScrolling(page: Page): Promise<void> {
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
     .toBeLessThanOrEqual(0);
 }
+
+/** The color in the middle of a loaded image as `[red, green, blue]`, else `null`. Use it with `expect.poll`. */
+export async function screenColor(image: Locator): Promise<number[] | null> {
+  return image.evaluate((element) => {
+    const image = element as HTMLImageElement;
+    if (!image.complete || image.naturalWidth === 0) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    return [...context.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data.slice(0, 3)];
+  });
+}

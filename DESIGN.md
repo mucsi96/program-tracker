@@ -116,7 +116,9 @@ and icon buttons. Cards are flat by default: a 1px `outline` border and no shado
   protect. Syntax colors reuse the tones above: keywords `link-hint`, strings `success-soft`, numbers
   `warn-soft`, comments `ink-muted`, everything else `ink`.
 - **Screen**: a screenshot or the emulator, always 4:3 and scaled with `image-rendering: pixelated`. The
-  Spectrum's own colors appear only inside it.
+  Spectrum's own colors appear only inside it. It is at least 320px wide where the page allows, the
+  Spectrum's own width, because scaling below that drops pixels. Without a screenshot, an outlined
+  computer icon and "No screenshot" in `ink-muted` on `canvas` take the same space.
 
 ## Do's and Don'ts
 
