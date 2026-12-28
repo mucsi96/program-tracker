@@ -24,7 +24,7 @@ brings up the API, the web app and their hosting.
 - Work outside this repo:
   - `zx-spectrum`: `spectrum-launcher` sends programs to Program Tracker instead of pushing them to
     GitHub. **BREAKING** for that repo: sent programs no longer land in `programs/`, which stays as the
-    hand-picked source of the memory cards. The Fuse patch also saves the last screen on exit.
+    hand-picked source of the memory cards. The Fuse patch also saves a picture of the run.
   - `p07`: register Program Tracker at `programs.<dns zone>`: database schema, Key Vault, app
     registrations with the `readPrograms` and `manageDevices` roles, forward auth with the excluded device
     route, static website storage, backup, PostgreSQL shell and Observatory inventory.

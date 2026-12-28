@@ -36,8 +36,10 @@ utilities named below.
 ## 6. Show what the program did
 
 - [x] 6.1 Add the screenshot endpoint (`image/png`, `nosniff`) and show screenshots in the list and on the program page; test-first with `ui` tests for "Program without a screenshot", "Screenshot added later", "Missing screenshot keeps the stored one" and the screenshot of an earlier version, and an `api` test that it needs the role
-- [ ] 6.2 In `zx-spectrum`, extend `fuse-savehook.patch` to write the last screen on exit, and let the launcher assign it to a program and send it; unit test the choice of program for a saved, an opened and no program; verify the patch applies to Fuse 1.8.0 and builds
-- [ ] 6.3 Rebuild Fuse and install the launcher on the Pi, and verify in production "Run, then close" and "New program saved under a name"; tick 6.2 and 6.3 in a PR that links the zx-spectrum PR
+- [x] 6.2 In `zx-spectrum`, extend `fuse-savehook.patch` to write the last screen on exit, and let the launcher assign it to a program and send it; unit test the choice of program for a saved, an opened and no program; verify the patch applies to Fuse 1.8.0 and builds
+- [x] 6.3 Rebuild Fuse and install the launcher on the Pi, and verify in production "Run, then close" and "New program saved under a name"; tick 6.2 and 6.3 in a PR that links the zx-spectrum PR
+- [ ] 6.4 In `zx-spectrum`, take the picture when the program stops and keep it only for exactly the code on the tape, as in design.md; unit test which program gets it, with the runs and saves in either order, code changed after the run, code never saved, and a session without a run; verify under Xvfb "Back to the listing", "Stopped with BREAK" and "Still running" with the patch on Fuse 1.9.0 (ships with 6.5)
+- [ ] 6.5 Install Fuse and the launcher on the Pi and restart the menu, and verify in production "Back to the listing" and "Changed but not saved"; tick 6.4 and 6.5 in a PR that links the zx-spectrum PR
 
 ## 7. Run it in the browser
 
