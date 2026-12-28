@@ -1,12 +1,14 @@
 import type { Page } from "@playwright/test";
-import { textLines } from "../app.ts";
+import { screenColor, textLines } from "../app.ts";
 import { createDeviceToken, createProgram } from "../db.ts";
 import { submitProgram } from "../device.ts";
 import { expect, test } from "../fixtures.ts";
+import { colors, screenshot } from "../screenshot.ts";
 
 const programCards = (page: Page) => page.getByRole("list", { name: "Programs" }).getByRole("article");
 const listing = (page: Page) => page.getByRole("region", { name: "Listing" }).getByRole("code");
 const versions = (page: Page) => page.getByRole("navigation", { name: "Versions" }).getByRole("link");
+const screen = (page: Page) => page.getByRole("main").getByRole("img", { name: "Screen of ratespiel" });
 const devices = (page: Page) => page.getByRole("list", { name: "Devices" }).getByRole("listitem");
 
 test("First submission", async ({ page }) => {
@@ -22,7 +24,7 @@ test("First submission", async ({ page }) => {
   await page.goto("/");
   await expect
     .poll(() => textLines(programCards(page)))
-    .toEqual([["ratespiel", "Sinclair BASIC · 1 version", "today"]]);
+    .toEqual([["No screenshot", "ratespiel", "Sinclair BASIC · 1 version", "today"]]);
   await page.getByRole("link", { name: "ratespiel" }).click();
   await expect.poll(async () => (await listing(page).allTextContents()).join()).toBe(text);
 });
@@ -58,8 +60,8 @@ test("names are compared exactly, after trimming", async ({ page }) => {
   await expect
     .poll(() => textLines(programCards(page)))
     .toEqual([
-      ["Summe", "Sinclair BASIC · 1 version", "today"],
-      ["summe", "Sinclair BASIC · 2 versions", "today"],
+      ["No screenshot", "Summe", "Sinclair BASIC · 1 version", "today"],
+      ["No screenshot", "summe", "Sinclair BASIC · 2 versions", "today"],
     ]);
 });
 
@@ -79,7 +81,52 @@ test("Same listing twice", async ({ page }) => {
   await page.goto("/");
   await expect
     .poll(() => textLines(programCards(page)))
-    .toEqual([["ratespiel", "Sinclair BASIC · 1 version", "yesterday"]]);
+    .toEqual([["No screenshot", "ratespiel", "Sinclair BASIC · 1 version", "yesterday"]]);
+});
+
+test("Screenshot added later", async ({ page }) => {
+  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+  const listing = "10 REM eins";
+  const { id } = await createProgram({ name: "ratespiel", versions: [{ listing }] });
+  await page.goto(`/programs/${id}`);
+  await expect(page.getByText("No screenshot")).toBeVisible();
+
+  const answer = await submitProgram(token, { name: "ratespiel", listing, screenshot: screenshot("blue") });
+
+  expect(answer).toMatchObject({ status: 200, body: { name: "ratespiel", version: 1 } });
+  await page.reload();
+  await expect.poll(() => screenColor(screen(page))).toEqual(colors.blue);
+  await expect(versions(page)).toHaveCount(1);
+});
+
+test("Missing screenshot keeps the stored one", async ({ page }) => {
+  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+  const listing = "10 REM eins";
+  const { id } = await createProgram({
+    name: "ratespiel",
+    versions: [{ listing, screenshot: screenshot("blue") }],
+  });
+
+  expect((await submitProgram(token, { name: "ratespiel", listing })).status).toBe(200);
+
+  await page.goto(`/programs/${id}`);
+  await expect.poll(() => screenColor(screen(page))).toEqual(colors.blue);
+});
+
+test("a new screenshot replaces that of the latest version only", async ({ page }) => {
+  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+  const listing = "10 REM zwei";
+  const { id } = await createProgram({
+    name: "ratespiel",
+    versions: [{ listing: "10 REM eins", screenshot: screenshot("red") }, { listing, screenshot: screenshot("red") }],
+  });
+
+  await submitProgram(token, { name: "ratespiel", listing, screenshot: screenshot("blue") });
+
+  await page.goto(`/programs/${id}`);
+  await expect.poll(() => screenColor(screen(page))).toEqual(colors.blue);
+  await versions(page).last().click();
+  await expect.poll(() => screenColor(screen(page))).toEqual(colors.red);
 });
 
 test("Revoked token is refused", async ({ page }) => {

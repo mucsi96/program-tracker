@@ -12,9 +12,12 @@ export type ProgramSummary = {
   id: string
   name: string
   language: Language
+  /** Also its latest version's number. */
   versionCount: number
   /** When its latest version was submitted, ISO 8601. */
   submittedAt: string
+  /** Whether its latest version has one. */
+  hasScreenshot: boolean
 }
 
 export type ProgramVersion = {
@@ -23,6 +26,7 @@ export type ProgramVersion = {
   listing: string
   /** ISO 8601. */
   submittedAt: string
+  hasScreenshot: boolean
 }
 
 /** A program as its page shows it. */

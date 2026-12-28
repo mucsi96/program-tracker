@@ -3,6 +3,8 @@
 mod store;
 mod submission;
 
+use axum::http::header::{CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
+use axum::response::IntoResponse;
 use axum::routing::get;
 use axum::{Json, Router};
 use uuid::Uuid;
@@ -21,6 +23,10 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/programs", get(list))
         .route("/programs/{id}", get(find))
+        .route(
+            "/programs/{id}/versions/{number}/screenshot",
+            get(screenshot),
+        )
         .merge(submission::routes())
 }
 
@@ -40,4 +46,23 @@ async fn find(
         .await?
         .map(Json)
         .ok_or(AppError::NotFound)
+}
+
+/// A device sent the file and only its signature was checked, so the browser
+/// is told not to guess another type from its content.
+async fn screenshot(
+    _: ReadPrograms,
+    Path((program_id, number)): Path<(Uuid, i32)>,
+    DbConn(mut conn): DbConn,
+) -> Result<impl IntoResponse, AppError> {
+    let png = store::screenshot(&mut conn, program_id, number)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    Ok((
+        [
+            (CONTENT_TYPE, "image/png"),
+            (X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        png,
+    ))
 }

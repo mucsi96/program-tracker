@@ -1,8 +1,8 @@
-use diesel::dsl::{count, max};
+use diesel::dsl::{exists, not};
 use diesel::upsert::excluded;
 use diesel::{
-    AsChangeset, ExpressionMethods, NullableExpressionMethods, OptionalEmptyChangesetExtension,
-    OptionalExtension, QueryDsl, QueryResult, Queryable,
+    AsChangeset, ExpressionMethods, OptionalEmptyChangesetExtension, OptionalExtension, QueryDsl,
+    QueryResult, Queryable,
 };
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
 use serde::Serialize;
@@ -19,10 +19,13 @@ pub struct ProgramSummary {
     id: Uuid,
     name: String,
     language: String,
-    version_count: i64,
+    /// Also the latest version's number, as versions are never deleted.
+    version_count: i32,
     /// When the latest version was submitted.
     #[serde(with = "time::serde::rfc3339")]
     submitted_at: OffsetDateTime,
+    /// Whether the latest version has one.
+    has_screenshot: bool,
 }
 
 /// A program with everything its page shows.
@@ -44,23 +47,33 @@ pub struct Version {
     listing: String,
     #[serde(with = "time::serde::rfc3339")]
     submitted_at: OffsetDateTime,
+    has_screenshot: bool,
 }
 
 /// The most recently submitted program first.
 pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<ProgramSummary>> {
-    // Every group has a version, so its latest submission is never null.
-    let submitted_at = max(program_versions::submitted_at).assume_not_null();
+    let newer = diesel::alias!(program_versions as newer);
+    let has_newer = exists(
+        newer
+            .filter(newer.field(program_versions::program_id).eq(programs::id))
+            .filter(
+                newer
+                    .field(program_versions::number)
+                    .gt(program_versions::number),
+            ),
+    );
     programs::table
         .inner_join(program_versions::table)
-        .group_by(programs::id)
+        .filter(not(has_newer))
         .select((
             programs::id,
             programs::name,
             programs::language,
-            count(program_versions::id),
-            submitted_at,
+            program_versions::number,
+            program_versions::submitted_at,
+            program_versions::screenshot.is_not_null(),
         ))
-        .order((submitted_at.desc(), programs::name))
+        .order((program_versions::submitted_at.desc(), programs::name))
         .load(conn)
         .await
 }
@@ -83,6 +96,7 @@ pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<
             program_versions::number,
             program_versions::listing,
             program_versions::submitted_at,
+            program_versions::screenshot.is_not_null(),
         ))
         .load(conn)
         .await?;
@@ -92,6 +106,22 @@ pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<
         language,
         versions,
     }))
+}
+
+/// The version's PNG, or `None` when it has none or there is no such version.
+pub async fn screenshot(
+    conn: &mut AsyncPgConnection,
+    program_id: Uuid,
+    number: i32,
+) -> QueryResult<Option<Vec<u8>>> {
+    program_versions::table
+        .filter(program_versions::program_id.eq(program_id))
+        .filter(program_versions::number.eq(number))
+        .select(program_versions::screenshot)
+        .first(conn)
+        .await
+        .optional()
+        .map(Option::flatten)
 }
 
 /// What a submission did, with the number of the version that now holds it.

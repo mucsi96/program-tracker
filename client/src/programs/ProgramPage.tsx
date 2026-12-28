@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { ApiError } from "@/lib/api"
 import { languageNames, useProgram, type ProgramVersion } from "./api"
 import { Listing } from "./Listing"
+import { Screenshot } from "./Screenshot"
 import { submissionDay } from "./submissionDay"
 
 /** A program at one of its versions, the latest unless `versionNumber` is given. */
@@ -79,13 +80,23 @@ export function ProgramPage({
           <SubmissionTime submittedAt={version.submittedAt} now={now} />
         </p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <Versions
-          programId={id}
-          versions={versions}
-          current={version.number}
-          now={now}
-        />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Keyed, so another version's screen never stays while this one loads. */}
+          <Screenshot
+            key={version.number}
+            programId={id}
+            programName={name}
+            version={version}
+            className="max-w-sm rounded-xl ring-1 ring-border"
+          />
+          <Versions
+            programId={id}
+            versions={versions}
+            current={version.number}
+            now={now}
+          />
+        </div>
         {/* Keyed, so "Copied" does not carry over to another version. */}
         <Listing key={version.number} listing={version.listing} />
       </div>

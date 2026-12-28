@@ -17,12 +17,12 @@ beforeEach(async () => {
   ({ token } = await createDeviceToken({ name: "ZX Spectrum" }));
 });
 
-// The web app doesn't show tapes and screenshots yet.
-describe("tape and screenshot", () => {
+// The web app doesn't show tapes yet.
+describe("tape", () => {
   const listing = "10 REM ratespiel";
   const stored = { name: "ratespiel", number: 1, listing };
 
-  test("are stored with the version", async () => {
+  test("is stored with the version, next to the screenshot", async () => {
     const files = { tape: Buffer.from([0, 1, 255]), screenshot: png("eins") };
 
     expect((await submitProgram(token, { name: "ratespiel", listing, ...files })).status).toBe(201);
@@ -36,34 +36,27 @@ describe("tape and screenshot", () => {
     expect(await getVersions()).toEqual([{ ...stored, tape: null, screenshot: null }]);
   });
 
-  test("Screenshot added later", async () => {
+  test("is kept when only a screenshot is sent", async () => {
     const tape = Buffer.from("tape");
     await createProgram({ name: "ratespiel", versions: [{ listing, tape }] });
 
-    expect((await submitProgram(token, { name: "ratespiel", listing, screenshot: png("neu") })).status).toBe(200);
+    await submitProgram(token, { name: "ratespiel", listing, screenshot: png("neu") });
 
     expect(await getVersions()).toEqual([{ ...stored, tape, screenshot: png("neu") }]);
   });
 
-  test("Missing screenshot keeps the stored one", async () => {
-    const screenshot = png("alt");
-    await createProgram({ name: "ratespiel", versions: [{ listing, tape: Buffer.from("alt"), screenshot }] });
-
-    const tape = Buffer.from("neu");
-    expect((await submitProgram(token, { name: "ratespiel", listing, tape })).status).toBe(200);
-
-    expect(await getVersions()).toEqual([{ ...stored, tape, screenshot }]);
-  });
-
-  test("replace those of the latest version only", async () => {
+  test("replaces that of the latest version only", async () => {
     await createProgram({
       name: "ratespiel",
-      versions: [{ listing, screenshot: png("eins") }, { listing: "20 STOP", screenshot: png("zwei") }],
+      versions: [
+        { listing, tape: Buffer.from("eins") },
+        { listing: "20 STOP", tape: Buffer.from("zwei") },
+      ],
     });
 
-    await submitProgram(token, { name: "ratespiel", listing: "20 STOP", screenshot: png("neu") });
+    await submitProgram(token, { name: "ratespiel", listing: "20 STOP", tape: Buffer.from("neu") });
 
-    expect((await getVersions()).map(({ screenshot }) => screenshot)).toEqual([png("eins"), png("neu")]);
+    expect((await getVersions()).map(({ tape }) => tape?.toString())).toEqual(["eins", "neu"]);
   });
 });
 

@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { getAccessToken } from "../auth.ts";
 import { createProgram } from "../db.ts";
 import { pod } from "../pod.ts";
+import { screenshot } from "../screenshot.ts";
 
 let token: string;
 
@@ -83,9 +84,13 @@ describe("sign-in", () => {
 
   test("Role is missing", async () => {
     const authorization = `Bearer ${await getAccessToken("no-read-role-e2e")}`;
-    const { id } = await createProgram({ name: "ratespiel" });
+    const { id } = await createProgram({ name: "ratespiel", versions: [{ screenshot: screenshot("red") }] });
 
-    for (const path of ["/api/programs", `/api/programs/${id}`]) {
+    for (const path of [
+      "/api/programs",
+      `/api/programs/${id}`,
+      `/api/programs/${id}/versions/1/screenshot`,
+    ]) {
       expect(await getPrograms({ path, authorization })).toEqual({
         status: 403,
         challenge: null,
@@ -104,5 +109,42 @@ describe("cross-site requests", () => {
     ["without Fetch Metadata", null],
   ])("are rejected %s", async (_, site) => {
     expect((await getPrograms({ site })).status).toBe(403);
+  });
+});
+
+// The browser shows the image whatever its headers say, and the app never asks
+// for a screenshot that isn't there.
+describe("screenshot", () => {
+  async function getScreenshot(id: string, version: number) {
+    const response = await fetch(`${pod.baseUrl}/api/programs/${id}/versions/${version}/screenshot`, {
+      headers: {
+        authorization: `Bearer ${token}`,
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-dest": "image",
+      },
+    });
+    return {
+      status: response.status,
+      type: response.headers.get("content-type"),
+      sniffing: response.headers.get("x-content-type-options"),
+      body: Buffer.from(await response.arrayBuffer()),
+    };
+  }
+
+  // A device sends it and only its first bytes are checked, so it must never be read as anything else.
+  test("is only ever a PNG to the browser", async () => {
+    const png = screenshot("red");
+    const { id } = await createProgram({ name: "ratespiel", versions: [{ screenshot: png }] });
+
+    expect(await getScreenshot(id, 1)).toEqual({ status: 200, type: "image/png", sniffing: "nosniff", body: png });
+  });
+
+  test("is not found for a version without one and for an unknown version", async () => {
+    const { id } = await createProgram({ name: "summe" });
+
+    for (const version of [1, 2]) {
+      expect(await getScreenshot(id, version)).toMatchObject({ status: 404, type: "application/json" });
+    }
   });
 });
