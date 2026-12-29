@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import { getAccessToken } from "../auth.ts";
-import { createDeviceToken, createProgram } from "../db.ts";
-import { listDevicePrograms } from "../device.ts";
+import { createDeviceToken, createProgram, getVersions } from "../db.ts";
+import { listDevicePrograms, saveProgram } from "../device.ts";
 import { screenshot } from "../screenshot.ts";
 import { tape } from "../tape.ts";
 
@@ -63,4 +63,41 @@ test("a missing or unknown token cannot read the device's list", async () => {
 
 test("Sign-in cannot read the device's list", async () => {
   expect(await listDevicePrograms(await getAccessToken())).toEqual(unauthorized);
+});
+
+test("First submission", async () => {
+  const listing = "10 REM ratespiel\n20 CLS\n";
+  const file = tape("ratespiel", "20 CLS");
+
+  expect(await saveProgram(token, { name: "ratespiel", listing, tape: file })).toEqual({
+    status: 201,
+    challenge: undefined,
+    body: { name: "ratespiel", version: 1 },
+  });
+
+  expect((await listDevicePrograms(token)).body).toMatchObject([
+    { name: "ratespiel", favorite: false, listing, tape: file.toString("base64") },
+  ]);
+});
+
+test("saving a program leaves its mark alone, changed or not", async () => {
+  await createProgram({ name: "ratespiel" });
+  await createProgram({ name: "summe", favorite: false });
+
+  for (const name of ["ratespiel", "summe"]) {
+    expect((await saveProgram(token, { name })).status).toBe(200);
+    expect((await saveProgram(token, { name, listing: "20 CLS" })).status).toBe(201);
+  }
+
+  expect((await listDevicePrograms(token)).body).toMatchObject([
+    { name: "ratespiel", favorite: true, listing: "20 CLS" },
+    { name: "summe", favorite: false, listing: "20 CLS" },
+  ]);
+});
+
+test("only a device token can save", async () => {
+  for (const wrong of [null, await getAccessToken()]) {
+    expect(await saveProgram(wrong, { name: "summe" })).toEqual(unauthorized);
+  }
+  expect(await getVersions()).toEqual([]);
 });
