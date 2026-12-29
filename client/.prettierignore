@@ -1,4 +1,5 @@
 dist/
+public/emulator/*/jsspeccy/
 node_modules/
 coverage/
 .pnpm-store/

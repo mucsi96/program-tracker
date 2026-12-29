@@ -28,3 +28,9 @@ scripts/pod_down.sh
 ## License
 
 [MIT](LICENSE)
+
+The web app runs programs in [JSSpeccy 3](https://github.com/gasman/jsspeccy3) by Matt Westcott, which is
+licensed under the [GPL version 3](https://github.com/gasman/jsspeccy3/blob/v3.2/COPYING). It isn't in this
+repository: the build downloads release 3.2 and serves it unchanged, with its licence, as a page separate from
+the app. It includes the ROMs of the ZX Spectrum. Amstrad have kindly given their permission for the
+redistribution of their copyrighted material but retain that copyright.

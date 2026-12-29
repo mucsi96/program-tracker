@@ -27,6 +27,7 @@ pub fn routes() -> Router<AppState> {
             "/programs/{id}/versions/{number}/screenshot",
             get(screenshot),
         )
+        .route("/programs/{id}/versions/{number}/tape", get(tape))
         .merge(submission::routes())
 }
 
@@ -48,8 +49,6 @@ async fn find(
         .ok_or(AppError::NotFound)
 }
 
-/// A device sent the file and only its signature was checked, so the browser
-/// is told not to guess another type from its content.
 async fn screenshot(
     _: ReadPrograms,
     Path((program_id, number)): Path<(Uuid, i32)>,
@@ -58,11 +57,28 @@ async fn screenshot(
     let png = store::screenshot(&mut conn, program_id, number)
         .await?
         .ok_or(AppError::NotFound)?;
-    Ok((
+    Ok(file("image/png", png))
+}
+
+async fn tape(
+    _: ReadPrograms,
+    Path((program_id, number)): Path<(Uuid, i32)>,
+    DbConn(mut conn): DbConn,
+) -> Result<impl IntoResponse, AppError> {
+    let tap = store::tape(&mut conn, program_id, number)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    Ok(file("application/octet-stream", tap))
+}
+
+/// A device sent the file and its content was hardly checked, so the browser
+/// is told not to guess another type from it.
+fn file(content_type: &'static str, content: Vec<u8>) -> impl IntoResponse {
+    (
         [
-            (CONTENT_TYPE, "image/png"),
+            (CONTENT_TYPE, content_type),
             (X_CONTENT_TYPE_OPTIONS, "nosniff"),
         ],
-        png,
-    ))
+        content,
+    )
 }

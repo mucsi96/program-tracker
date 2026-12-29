@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { ApiError, fetchApi } from "@/lib/api"
+import { ApiError, fetchApi, fetchFile } from "@/lib/api"
 
 type Language = "sinclair-basic"
 
@@ -27,6 +27,8 @@ export type ProgramVersion = {
   /** ISO 8601. */
   submittedAt: string
   hasScreenshot: boolean
+  /** Whether it can run. */
+  hasTape: boolean
 }
 
 /** A program as its page shows it. */
@@ -54,5 +56,16 @@ export function useProgram(id: string) {
     // Asking again does not make an unknown program appear.
     retry: (failures, error) =>
       failures < 3 && !(error instanceof ApiError && error.status === 404),
+  })
+}
+
+/** The tape of a version that has one. */
+export function useTape(programId: string, number: number) {
+  return useQuery({
+    queryKey: ["programs", programId, "versions", number, "tape"],
+    queryFn: () =>
+      fetchFile(`/api/programs/${programId}/versions/${number}/tape`),
+    // Never loaded again by itself, which would restart the running program.
+    staleTime: Infinity,
   })
 }

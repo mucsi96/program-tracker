@@ -4,6 +4,7 @@ import { getAccessToken } from "../auth.ts";
 import { createProgram } from "../db.ts";
 import { pod } from "../pod.ts";
 import { screenshot } from "../screenshot.ts";
+import { tape } from "../tape.ts";
 
 let token: string;
 
@@ -84,12 +85,16 @@ describe("sign-in", () => {
 
   test("Role is missing", async () => {
     const authorization = `Bearer ${await getAccessToken("no-read-role-e2e")}`;
-    const { id } = await createProgram({ name: "ratespiel", versions: [{ screenshot: screenshot("red") }] });
+    const { id } = await createProgram({
+      name: "ratespiel",
+      versions: [{ screenshot: screenshot("red"), tape: tape("ratespiel", "10 CLS") }],
+    });
 
     for (const path of [
       "/api/programs",
       `/api/programs/${id}`,
       `/api/programs/${id}/versions/1/screenshot`,
+      `/api/programs/${id}/versions/1/tape`,
     ]) {
       expect(await getPrograms({ path, authorization })).toEqual({
         status: 403,
@@ -112,11 +117,11 @@ describe("cross-site requests", () => {
   });
 });
 
-// The browser shows the image whatever its headers say, and the app never asks
-// for a screenshot that isn't there.
-describe("screenshot", () => {
-  async function getScreenshot(id: string, version: number) {
-    const response = await fetch(`${pod.baseUrl}/api/programs/${id}/versions/${version}/screenshot`, {
+// The app shows the screenshot and runs the tape whatever their headers say, and
+// never asks for one that isn't there.
+describe("files", () => {
+  async function getFile(id: string, version: number, file: "screenshot" | "tape") {
+    const response = await fetch(`${pod.baseUrl}/api/programs/${id}/versions/${version}/${file}`, {
       headers: {
         authorization: `Bearer ${token}`,
         "sec-fetch-site": "same-origin",
@@ -133,18 +138,37 @@ describe("screenshot", () => {
   }
 
   // A device sends it and only its first bytes are checked, so it must never be read as anything else.
-  test("is only ever a PNG to the browser", async () => {
+  test("a screenshot is only ever a PNG to the browser", async () => {
     const png = screenshot("red");
     const { id } = await createProgram({ name: "ratespiel", versions: [{ screenshot: png }] });
 
-    expect(await getScreenshot(id, 1)).toEqual({ status: 200, type: "image/png", sniffing: "nosniff", body: png });
+    expect(await getFile(id, 1, "screenshot")).toEqual({
+      status: 200,
+      type: "image/png",
+      sniffing: "nosniff",
+      body: png,
+    });
   });
 
-  test("is not found for a version without one and for an unknown version", async () => {
+  test("a tape is only ever bytes to the browser", async () => {
+    const tap = tape("ratespiel", "10 CLS");
+    const { id } = await createProgram({ name: "ratespiel", versions: [{ tape: tap }] });
+
+    expect(await getFile(id, 1, "tape")).toEqual({
+      status: 200,
+      type: "application/octet-stream",
+      sniffing: "nosniff",
+      body: tap,
+    });
+  });
+
+  test("are not found for a version without them and for an unknown version", async () => {
     const { id } = await createProgram({ name: "summe" });
 
-    for (const version of [1, 2]) {
-      expect(await getScreenshot(id, version)).toMatchObject({ status: 404, type: "application/json" });
+    for (const file of ["screenshot", "tape"] as const) {
+      for (const version of [1, 2]) {
+        expect(await getFile(id, version, file)).toMatchObject({ status: 404, type: "application/json" });
+      }
     }
   });
 });
