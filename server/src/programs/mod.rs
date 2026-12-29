@@ -1,5 +1,6 @@
-//! The programs: devices submit them, and the owner reads them.
+//! The programs: devices store and read them, and the owner reads the favorites.
 
+mod library;
 mod store;
 mod submission;
 
@@ -17,7 +18,8 @@ use crate::extract::Path;
 
 use store::{Program, ProgramSummary};
 
-pub use submission::PATH as SUBMISSION_PATH;
+/// The routes for devices, below `/api`.
+pub const DEVICE_PATHS: [&str; 2] = [library::PATH, submission::PATH];
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -28,6 +30,7 @@ pub fn routes() -> Router<AppState> {
             get(screenshot),
         )
         .route("/programs/{id}/versions/{number}/tape", get(tape))
+        .merge(library::routes())
         .merge(submission::routes())
 }
 

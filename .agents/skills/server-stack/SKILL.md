@@ -105,7 +105,7 @@ The gateway keeps the session in a cookie and adds the bearer token, so the API 
 browser request came from. `SecFetchLayer` (`tower-sec-fetch`) with `reject_missing_metadata()`
 wraps the `/api` router only. It accepts only requests whose `Sec-Fetch-Site` is `same-origin` or
 `none`, so another origin, a sibling subdomain and a request without Fetch Metadata all get 403. A
-route that non-browser clients must reach, which is only the devices' submission endpoint, is
+route that non-browser clients must reach (only the devices' routes) is
 exempted by exact path with `.allowing([...])` and authenticates in its own extractor (see `auth`).
 There is no CSRF token or cookie.
 

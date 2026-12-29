@@ -53,13 +53,16 @@ Add one only when a spec requires it.
 
 - **Gateway exclusion**:
   - An exact method and path in p07 `excluded_routes`. Ship it together with the p07 change.
-  - The only exclusion: `POST /api/device/submissions` (`spectrum-launcher` on the ZX Spectrum).
-  - It authenticates with a device token:
+  - The only exclusions are the routes for devices (`spectrum-launcher` on the ZX Spectrum):
+    - `POST /api/device/submissions`
+    - `GET /api/device/programs`
+    - `POST /api/device/programs` and `PUT /api/device/programs/favorite`, which the server doesn't have yet
+  - They authenticate with a device token:
     - 32 random bytes, base64url, shown once
     - only its SHA-256 is stored, so a lost token is replaced, never recovered
     - created and revoked by `manageDevices` users
-    - can submit programs and nothing else
-  - The route verifies the token in its own extractor, and its exact path is exempt from the CSRF layer.
+    - can submit programs and read all of them, favorite or not, and nothing else
+  - Each route verifies the token in the `DeviceTokenHolder` extractor, and its exact path is exempt from the CSRF layer.
   - A missing, malformed, unknown or revoked token gets the same 401, and so does a platform token.
 
 ## Overrides

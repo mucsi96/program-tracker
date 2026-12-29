@@ -29,16 +29,24 @@ export async function submitProgram(token: string | null, submission: Submission
 
 /** Posts any JSON to the submission endpoint, also what no device would send. */
 export async function postSubmission(token: string | null, content: unknown) {
-  const body = Buffer.from(JSON.stringify(content));
+  return send(token, "POST", "/api/device/submissions", content);
+}
+
+/** Requests the device's list of all programs with the given bearer token, or without one for `null`. */
+export async function listDevicePrograms(token: string | null) {
+  return send(token, "GET", "/api/device/programs");
+}
+
+async function send(token: string | null, method: string, path: string, content?: unknown) {
+  const body = content === undefined ? undefined : Buffer.from(JSON.stringify(content));
   // Not `fetch`, which adds `Sec-Fetch-Mode`.
   return new Promise<{ status?: number; challenge?: string; body: unknown }>((resolve, reject) => {
     const sent = request(
-      `${pod.baseUrl}/api/device/submissions`,
+      `${pod.baseUrl}${path}`,
       {
-        method: "POST",
+        method,
         headers: {
-          "content-type": "application/json",
-          "content-length": body.length,
+          ...(body && { "content-type": "application/json", "content-length": body.length }),
           ...(token === null ? {} : { authorization: `Bearer ${token}` }),
         },
       },
