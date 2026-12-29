@@ -45,7 +45,7 @@ utilities named below.
 
 - [x] 7.1 Add `fetch-emulator.mjs` with the pinned checksum, `player.html`, the tape endpoint and `Emulator.tsx` with Run and Stop; test-first with `ui` tests for "Run" (polling the canvas color), "Name of ten characters", "Earlier version", "No tape", "Answer an INPUT" and "Stop", with small tapes written for the tests; add JSSpeccy, its licence and the ROM notice to the README
 - [x] 7.2 Explain a failure with "Try again"; test-first with a `ui` test for "Emulator does not load" that blocks the emulator's files
-- [ ] 7.3 Verify in production, where assets come from another origin, that a program sent from the Spectrum runs with keyboard and sound in Chrome on the computer; record the result in the PR
+- [x] 7.3 Verify in production, where assets come from another origin, that a program sent from the Spectrum runs with keyboard and sound in Chrome on the computer; record the result in the PR
 
 ## Workflow follow-up
 
