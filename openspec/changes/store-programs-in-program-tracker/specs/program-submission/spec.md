@@ -1,0 +1,90 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Submit a program
+
+A device SHALL be able to submit a program with its name, language and listing, and optionally a
+screenshot (PNG) and a tape (TAP). The submission time SHALL be the time the server receives it, because
+the Raspberry Pi has no clock of its own while offline. Submitting SHALL NOT change whether a program is a
+favorite.
+
+#### Scenario: First submission
+
+- **WHEN** a device submits "ratespiel" for the first time
+- **THEN** the device's programs include "ratespiel" with this listing, and it is no favorite
+- **AND** once it is marked as favorite, the web app lists it as submitted today with 1 version
+
+#### Scenario: Listing only
+
+- **WHEN** a device submits a program without a screenshot and without a tape
+- **THEN** it is accepted
+
+### Requirement: The Spectrum keeps the screen of a run as the screenshot
+
+A program's screenshot SHALL be the screen when it last stopped, or when Fuse was closed while it was still
+running. Listing or editing afterwards SHALL NOT change it. A program SHALL get the screenshot only if the
+code that ran is exactly the code saved under its name, whether it was saved before or after the run. A version
+whose code has not run SHALL have no screenshot.
+
+#### Scenario: Run, then close
+
+- **GIVEN** he opened the favorite "zaehlen" and it printed 1 to 10
+- **WHEN** he closes Fuse
+- **THEN** its screenshot in Program Tracker shows 1 to 10
+
+#### Scenario: New program saved under a name
+
+- **GIVEN** he started with an empty Spectrum, saved "summe" and ran it
+- **WHEN** he closes Fuse
+- **THEN** the screen of that run belongs to "summe"
+
+#### Scenario: Run first, then saved
+
+- **GIVEN** he started with an empty Spectrum and ran a program
+- **WHEN** he saves it as "summe" without changing it
+- **THEN** the screen of that run belongs to "summe"
+
+#### Scenario: Back to the listing
+
+- **GIVEN** he opened "zaehlen", it printed 1 to 10, and he then listed it
+- **WHEN** he closes Fuse
+- **THEN** its screenshot shows 1 to 10, not the listing
+
+#### Scenario: Stopped with BREAK
+
+- **GIVEN** he stopped a running program with BREAK and went back to its listing
+- **WHEN** he closes Fuse
+- **THEN** its screenshot shows the screen when it was stopped
+
+#### Scenario: Still running
+
+- **WHEN** he closes Fuse while the opened program runs
+- **THEN** its screenshot shows the screen at that moment
+
+#### Scenario: Changed but not saved
+
+- **GIVEN** he opened "zaehlen", changed it and ran it, but did not save it
+- **WHEN** he closes Fuse
+- **THEN** the screenshot of "zaehlen" is unchanged
+
+#### Scenario: Changed and saved without running
+
+- **GIVEN** the latest version of "zaehlen" has a screenshot
+- **WHEN** he changes it, saves it without running it and closes Fuse
+- **THEN** the new version has no screenshot until its code runs
+- **AND** the version before keeps its own
+
+#### Scenario: Nothing ran
+
+- **WHEN** he opens Fuse, only looks at a listing and closes it
+- **THEN** no screenshot changes
+
+## REMOVED Requirements
+
+### Requirement: The Spectrum sends with one key
+
+**Reason**: Saving stores a program in Program Tracker at once, so there is nothing left to send. What sending also
+meant, showing a program to the owner, is now the favorite mark.
+**Migration**: Pressing F in the menu, see `program-favorites`. Programs sent before become favorites. Tapes on the SD
+card are stored once with a command of the launcher when it is installed.
