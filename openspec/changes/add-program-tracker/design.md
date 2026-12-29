@@ -140,29 +140,36 @@ published as immutable and these files have no content hash, so they live in a v
 - The Pi runs Fuse 1.9.0 with libspectrum 1.6.0. It is configured with `--with-sdl`, which means SDL 2 there.
   1.9.0 ignores 1.8.0's `--with-sdl2` with only a warning and builds the X11 interface, which can't start
   without a desktop.
-- Fuse writes the screen itself: after its main loop ends and before `fuse_end()`, the patch calls
-  `display_frame()` and then `screenshot_write()` with the normal scaler to `$FUSE_SAVE_DIR/.last-screen.png`.
-  Fuse has `screenshot_write()` when built with libpng, which the setup installs. Closing the "Exit Fuse?"
-  dialog clears the record of the screen that it reads, so without `display_frame()` the picture is white.
-  Fuse's error dialogs are off while writing, because one would keep Fuse open until a key is pressed. The
-  launcher deletes the file before starting Fuse and afterwards moves it to `NAME.png`, where NAME is the
-  newest tape written during the session or else the opened one. This is what 6.3 installed.
-- 6.4 replaces when the picture is taken and who gets it, because he normally goes back to the listing before
-  closing Fuse, and because a program that was changed and run but not saved gave its picture to the saved one:
-  - The picture is taken when a BASIC program stops. The ROM then always reaches the `HALT` at `0x1303`
-    (MAIN-4), and `PPC` holds a program line, or `0xFFFE` after a direct command such as `LIST`, which is
-    ignored. It is written two frames later, because a short program can stop before the frame shows its
-    output. A program still running when Fuse is closed gives the screen of that moment. A prototype on 1.9.0
-    showed this under Xvfb for listing after a run, BREAK, a session that only lists, and a running program.
-  - Fuse also writes the program that ran next to the picture. The launcher compares it with the session's
-    tape and keeps the picture only if the code is the same. Saving and running can then happen in either
-    order. A `NAME.png` whose program was saved with other code since is deleted. This part is not tried yet.
+- Fuse writes every run of a BASIC program to `$FUSE_SAVE_DIR/.runs/`: the program as `NUMBER.bin` (the bytes
+  `SAVE` writes, without variables) and its screen as `NUMBER.png`. This needs libpng, which the setup
+  installs. The hook is in `spectrum_frame()` and at the end of `main()`, not in the generated Z80 core.
+  - *Stopped:* after a command or a program the ROM waits for the next frame in the `HALT` at `0x1303`
+    (MAIN-4), so the end of a frame sees it once per stop. `PPC` then holds a program line, or `0xFFFE` after a
+    direct command such as `LIST`, which is ignored.
+  - *Still running when Fuse is closed:* `0x1303` is also the address the running command returns to, so it is
+    on the machine stack only while one runs. The picture is then the screen of that moment.
+  - The picture is taken at the stop, before the ROM prints the report. It is therefore never half printed, but
+    an error message such as `6 Number too big, 20:1` isn't in it either.
+  - `display_frame()` runs before `screenshot_write()`. It adds what was printed behind the beam, and without
+    it the picture is white after the "Exit Fuse?" dialog, which clears the record of the screen. Fuse's error
+    dialogs are off while writing, because one would keep Fuse open until a key is pressed.
+- The launcher empties `.runs` before it starts Fuse and gives out the pictures after Fuse is closed. Every run of
+  the session is kept until then, not only the last: a program that ran, and was then changed and saved under a
+  new name, would otherwise lose its picture.
+  - Each tape gets the picture of the last run of exactly its code as `NAME.png`. Saving and running can
+    therefore happen in either order. If the code on a tape changed in the session and didn't run, its
+    `NAME.png` is deleted.
+  - Code is compared as listings, not as bytes, because the ROM stores the arguments of a `DEF FN` inside the
+    program when it runs.
+- Fuse and the launcher have to be installed together. With only one of them new, there are no new screenshots.
 
 ## Risks / Trade-offs
 
 - [The screen when a program stops isn't always the interesting one, for example when it clears the screen at
   the end] → He can open the program, close Fuse while it shows something better and send again. An unchanged
   listing only replaces the screenshot.
+- [If the power is cut after changed code was saved and before Fuse is closed, the old picture stays with the new
+  code] → It is replaced the next time that code runs. Runs left over from the cut are ignored.
 - [JSSpeccy is one person's project, last released in 2024] → It is pinned, self-hosted and behind one
   component. If it broke, listings and screenshots would be unaffected.
 - [The test pod serves app and assets from one origin, so it cannot catch a cross-origin mistake] → Task 7.3
