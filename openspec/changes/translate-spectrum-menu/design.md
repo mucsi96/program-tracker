@@ -26,6 +26,8 @@ The texts are string literals in `menu.rs`, plus reasons that other modules retu
 - **`Outcome::Refused` loses its reason.** The server's reasons are for developers, and the launcher never
   builds a program that gets one in normal use. Translating them by their text would break silently whenever the server's
   wording changes. The reason can still be found by sending the same program with `curl`.
+- **A waiting file that can't be read is its own outcome,** `Outcome::Unreadable`. It was a `Refused` before, but
+  Program Tracker was never asked, so the menu says "Ich kann NAME nicht senden."
 - **Texts address him with "du"**, short and in the present tense, like the worksheets in
   `spectrum-basic-challenges`.
 
