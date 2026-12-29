@@ -137,6 +137,14 @@ test.describe("program page", () => {
     });
   }
 
+  test("Address of a program without the mark", async ({ page }) => {
+    const { id } = await createProgram({ name: "test", favorite: false });
+
+    await page.goto(`/programs/${id}`);
+
+    await expect(page.getByRole("heading", { name: "Program not found" })).toBeVisible();
+  });
+
   test("an unknown version leads to the latest one", async ({ page }) => {
     const { id } = await createProgram({ name: "summe", versions: [{ listing: "10 REM summe" }] });
     await page.goto(`/programs/${id}/versions/2`);

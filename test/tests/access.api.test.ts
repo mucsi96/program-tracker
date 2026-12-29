@@ -171,4 +171,18 @@ describe("files", () => {
       }
     }
   });
+
+  test("Its files: those of a program that is no favorite look like an unknown program's", async () => {
+    const { id } = await createProgram({
+      name: "test",
+      favorite: false,
+      versions: [{ screenshot: screenshot("red"), tape: tape("test", "10 CLS") }],
+    });
+
+    for (const file of ["screenshot", "tape"] as const) {
+      const unknown = await getFile("00000000-0000-4000-8000-000000000000", 1, file);
+      expect(unknown.status).toBe(404);
+      expect(await getFile(id, 1, file)).toEqual(unknown);
+    }
+  });
 });

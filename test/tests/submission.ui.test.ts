@@ -29,6 +29,16 @@ test("First submission", async ({ page }) => {
   await expect.poll(async () => (await listing(page).allTextContents()).join()).toBe(text);
 });
 
+test("sending a program marks it as favorite", async ({ page }) => {
+  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+  await createProgram({ name: "summe", favorite: false });
+
+  await submitProgram(token, { name: "summe" });
+
+  await page.goto("/");
+  await expect(programCards(page).getByRole("heading")).toHaveText(["summe"]);
+});
+
 test("Changed program", async ({ page }) => {
   await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
   const { token } = await createDeviceToken({ name: "ZX Spectrum" });

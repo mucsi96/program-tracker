@@ -120,7 +120,8 @@ function NoPrograms() {
         </EmptyMedia>
         <EmptyTitle>No programs yet</EmptyTitle>
         <EmptyDescription>
-          Programs appear here once a Spectrum sends them. Connect it under{" "}
+          Programs appear here once they are marked as favorite on the Spectrum.
+          Connect it under{" "}
           <AppLink href="/settings/devices">Settings &gt; Devices</AppLink>.
         </EmptyDescription>
       </EmptyHeader>
