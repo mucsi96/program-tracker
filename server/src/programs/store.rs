@@ -1,10 +1,12 @@
-use diesel::dsl::{exists, not};
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use diesel::dsl::{auto_type, exists, not};
 use diesel::{
     AsChangeset, ExpressionMethods, OptionalEmptyChangesetExtension, OptionalExtension, QueryDsl,
     QueryResult, Queryable,
 };
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -50,22 +52,45 @@ pub struct Version {
     has_tape: bool,
 }
 
+/// A program as a device lists and opens it, with its latest version.
+#[derive(Queryable, Serialize)]
+pub struct LibraryProgram {
+    id: Uuid,
+    name: String,
+    language: String,
+    favorite: bool,
+    listing: String,
+    /// A TAP file, in base64.
+    #[serde(serialize_with = "base64")]
+    tape: Option<Vec<u8>>,
+}
+
+fn base64<S: Serializer>(file: &Option<Vec<u8>>, serializer: S) -> Result<S::Ok, S::Error> {
+    file.as_ref()
+        .map(|content| STANDARD.encode(content))
+        .serialize(serializer)
+}
+
+diesel::alias! {
+    const NEWER: Alias<Newer> = program_versions as newer;
+}
+
+/// Whether a program's joined version is its latest.
+#[auto_type]
+fn is_latest() -> _ {
+    let same_program = NEWER.field(program_versions::program_id).eq(programs::id);
+    let higher_number = NEWER
+        .field(program_versions::number)
+        .gt(program_versions::number);
+    not(exists(NEWER.filter(same_program).filter(higher_number)))
+}
+
 /// The favorites, the most recently submitted first.
 pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<ProgramSummary>> {
-    let newer = diesel::alias!(program_versions as newer);
-    let has_newer = exists(
-        newer
-            .filter(newer.field(program_versions::program_id).eq(programs::id))
-            .filter(
-                newer
-                    .field(program_versions::number)
-                    .gt(program_versions::number),
-            ),
-    );
     programs::table
         .inner_join(program_versions::table)
         .filter(programs::favorite)
-        .filter(not(has_newer))
+        .filter(is_latest())
         .select((
             programs::id,
             programs::name,
@@ -75,6 +100,24 @@ pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<ProgramSummar
             program_versions::screenshot.is_not_null(),
         ))
         .order((program_versions::submitted_at.desc(), programs::name))
+        .load(conn)
+        .await
+}
+
+/// Every program by name, favorite or not.
+pub async fn library(conn: &mut AsyncPgConnection) -> QueryResult<Vec<LibraryProgram>> {
+    programs::table
+        .inner_join(program_versions::table)
+        .filter(is_latest())
+        .select((
+            programs::id,
+            programs::name,
+            programs::language,
+            programs::favorite,
+            program_versions::listing,
+            program_versions::tape,
+        ))
+        .order(programs::name)
         .load(conn)
         .await
 }

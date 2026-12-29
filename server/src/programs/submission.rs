@@ -17,8 +17,8 @@ use crate::devices::DeviceTokenHolder;
 use crate::error::AppError;
 use crate::extract;
 
-/// The one route for devices. It is outside the gateway's session and exempt
-/// from the CSRF layer.
+/// Only for devices, so it is outside the gateway's session and exempt from
+/// the CSRF layer.
 pub const PATH: &str = "/device/submissions";
 
 const KB: usize = 1024;
