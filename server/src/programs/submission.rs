@@ -1,6 +1,6 @@
-//! What a device saves or sends: a program's listing with an optional tape and
+//! What a device saves: a program's listing with an optional tape and
 //! screenshot. It becomes the program's next version, unless the listing is
-//! still the latest one. Sending also marks the program as favorite.
+//! still the latest one.
 
 use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
@@ -18,10 +18,6 @@ use crate::devices::DeviceTokenHolder;
 use crate::error::AppError;
 use crate::extract;
 
-/// Only for devices, so it is outside the gateway's session and exempt from
-/// the CSRF layer.
-pub const PATH: &str = "/device/submissions";
-
 const KB: usize = 1024;
 /// Fits every part at its own limit, two of them in base64.
 const MAX_BODY: usize = 512 * KB;
@@ -30,7 +26,6 @@ const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route(library::PATH, post(save))
-        .route(PATH, post(send))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
@@ -139,37 +134,22 @@ struct Submitted {
     version: i32,
 }
 
+/// 201 for a new version and 200 for an unchanged listing.
 async fn save(
     _: DeviceTokenHolder,
     DbConn(mut conn): DbConn,
     extract::Json(raw): extract::Json<RawSubmission>,
 ) -> Result<(StatusCode, Json<Submitted>), AppError> {
     let submission = Submission::try_from(raw).map_err(AppError::BadRequest)?;
-    let stored = store::submit(&mut conn, &submission).await?;
-    Ok(answer(submission, stored))
-}
-
-async fn send(
-    _: DeviceTokenHolder,
-    DbConn(mut conn): DbConn,
-    extract::Json(raw): extract::Json<RawSubmission>,
-) -> Result<(StatusCode, Json<Submitted>), AppError> {
-    let submission = Submission::try_from(raw).map_err(AppError::BadRequest)?;
-    let stored = store::submit_as_favorite(&mut conn, &submission).await?;
-    Ok(answer(submission, stored))
-}
-
-/// 201 for a new version and 200 for an unchanged listing.
-fn answer(submission: Submission, stored: Stored) -> (StatusCode, Json<Submitted>) {
-    let (status, version) = match stored {
+    let (status, version) = match store::submit(&mut conn, &submission).await? {
         Stored::NewVersion(number) => (StatusCode::CREATED, number),
         Stored::Unchanged(number) => (StatusCode::OK, number),
     };
-    (
+    Ok((
         status,
         Json(Submitted {
             name: submission.name,
             version,
         }),
-    )
+    ))
 }

@@ -218,25 +218,6 @@ struct Files<'a> {
     screenshot: Option<&'a [u8]>,
 }
 
-/// Stores the submission and marks its program as favorite, because a device
-/// sends what the owner shall see.
-pub async fn submit_as_favorite(
-    conn: &mut AsyncPgConnection,
-    submission: &Submission,
-) -> QueryResult<Stored> {
-    conn.transaction(async |conn| {
-        let stored = submit(conn, submission).await?;
-        diesel::update(programs::table)
-            .filter(programs::language.eq(submission.language.as_str()))
-            .filter(programs::name.eq(&submission.name))
-            .set(programs::favorite.eq(true))
-            .execute(conn)
-            .await?;
-        Ok(stored)
-    })
-    .await
-}
-
 /// Adds the submission as the program's next version. If its listing is the
 /// latest version's, only the files it carries replace that version's. A new
 /// program is no favorite, and an existing one keeps its mark.

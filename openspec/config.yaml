@@ -4,9 +4,10 @@ skillsScope: project
 context: |
   Product: Program Tracker, where a parent sees the programs their child writes
   on a ZX Spectrum (a Raspberry Pi running Fuse, repo mucsi96/zx-spectrum). The
-  device submits a listing with a device token; the web app shows it with its
-  submission day, a screenshot and syntax highlighting, and runs it in a browser
-  emulator. Sinclair BASIC comes first and other languages may follow. The repo is
+  device keeps its programs here: it lists, opens and saves them with a device
+  token, and marks favorites. The web app shows only the favorites, with their
+  submission day, a screenshot and syntax highlighting, and runs them in a
+  browser emulator. Sinclair BASIC comes first and other languages may follow. The repo is
   public: never commit a child's programs, screenshots or names.
   Backend: Rust with Axum 0.8 on Tokio, Hyper and Tower, Serde for JSON.
   Cross-cutting concerns are Tower layers and maintained crates (axum-jwt-auth

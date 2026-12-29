@@ -4,9 +4,10 @@ Program Tracker shows me the programs my son writes on his
 [ZX Spectrum](https://github.com/mucsi96/zx-spectrum), a Raspberry Pi that boots straight into the Fuse
 emulator.
 
-He presses one key on the Spectrum to submit a program. I then see it in the browser: the listing with
-syntax highlighting, the day he sent it, a screenshot of what it did, and its earlier versions. I can also
-run it right there, in an emulator on the page.
+It keeps all his programs: the Spectrum lists and opens them from here, and `SAVE` stores them here. He presses
+one key to mark a program as favorite, and I see only his favorites in the browser: the listing with syntax
+highlighting, the day he saved it, a screenshot of what it did, and its earlier versions. I can also run it
+right there, in an emulator on the page.
 
 It starts with Sinclair BASIC. Other languages can follow.
 

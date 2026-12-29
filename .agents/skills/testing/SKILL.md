@@ -68,7 +68,7 @@ test/
   auth.ts                # real access token from the mock OIDC provider, signIn()/signOut()
   app.ts                 # tableData()
   pod.ts                 # the pod's addresses from .pod.env (`pod.baseUrl`, `pod.dbPort`, ...), pausing a container
-  device.ts              # submitProgram(): the request a device sends, for flows that start on a device
+  device.ts              # submitProgram(), listDevicePrograms(), markFavorite(): the requests a device sends
   tests/<feature>.ui.test.ts   # one file per feature or page
   tests/<feature>.api.test.ts  # only what no UI can reach (see "API tests")
   test-pod.yaml  traefik.yaml  traefik-routes.yaml
@@ -96,7 +96,7 @@ database, so they never run at the same time.
   answers `/oauth2/userinfo`, standing in for the gateway. The server still verifies a real JWT.
   `signOut(context)` removes both. `api` tests send the token from `getAccessToken()` in the
   `authorization` header, plus `sec-fetch-site: same-origin`, `sec-fetch-mode: cors` and
-  `sec-fetch-dest: empty`. The CSRF layer requires all three, and Node's `fetch` sends only the mode. Only `submitProgram()` sends no Fetch Metadata, as a device does.
+  `sec-fetch-dest: empty`. The CSRF layer requires all three, and Node's `fetch` sends only the mode. Only the functions in `device.ts` send no Fetch Metadata, as a device does.
 - **Ports and addresses.** `scripts/pod_up.sh` renders `test/test-pod.yaml` with this checkout's pod
   name into `test/.pod.yaml` (gitignored) and plays it with `--publish 127.0.0.1::<containerPort>`
   for Traefik (80), PostgreSQL (5432) and the mock OIDC provider (8153). Podman picks a free host
@@ -135,9 +135,11 @@ database, so they never run at the same time.
   which retries until the list settles, instead of checking cells one by one or waiting for a cell
   to disappear first. A function polled this way must not throw, because `expect.poll` fails at once
   on an exception instead of retrying.
-- **Devices:** a device isn't a browser, so no UI can send a submission. Arrange programs through
-  `createProgram({...})`. Only the tests of the submission itself send the request, with
-  `submitProgram(token, {...})` from `device.ts`, and then assert in the UI what the owner sees.
+- **Devices:** a device isn't a browser, so no UI can send its requests. Arrange programs through
+  `createProgram({...})`, which makes favorites unless told otherwise. Only the tests of a device's
+  request itself send it, with `submitProgram(token, {...})`, `markFavorite(...)` or
+  `listDevicePrograms(token)` from `device.ts`, and then assert in the UI what the owner sees. A new
+  program that was only submitted is no favorite, so the owner doesn't see it.
 - **The emulator** runs for real, in its iframe. Its screen is a canvas with no roles, so tests
   assert what surrounds it (the frame's accessible name, the controls) and compare the canvas with a
   known picture only where a spec scenario is about the program's output.
@@ -206,7 +208,7 @@ UI can show the behavior:
   tested here.
 - **What a response must not contain**, such as a device token's hash in the device list.
 - **HTTP details the UI hides**, such as caching headers or a body size limit.
-- **Requests no UI can send**, such as the submissions of a device, and invalid ones.
+- **Requests no UI can send**, such as those of a device, and invalid ones.
 
 Ordering, search, filters, validation messages, empty states and everything else a user sees are
 `ui` tests. When a later step adds the UI for a behavior first tested through the API, move the test

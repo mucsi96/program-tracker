@@ -19,7 +19,7 @@ use crate::extract::Path;
 use store::{Program, ProgramSummary};
 
 /// The routes for devices, below `/api`.
-pub const DEVICE_PATHS: [&str; 3] = [library::PATH, library::FAVORITE_PATH, submission::PATH];
+pub const DEVICE_PATHS: [&str; 2] = [library::PATH, library::FAVORITE_PATH];
 
 pub fn routes() -> Router<AppState> {
     Router::new()
