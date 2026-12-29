@@ -45,6 +45,11 @@ export async function listDevicePrograms(token: string | null) {
   return send(token, "GET", "/api/device/programs");
 }
 
+/** Marks a program as favorite or removes its mark, with the given bearer token, or without one for `null`. */
+export async function markFavorite(token: string | null, mark: { id: string; favorite: boolean }) {
+  return send(token, "PUT", "/api/device/programs/favorite", mark);
+}
+
 async function send(token: string | null, method: string, path: string, content?: unknown) {
   const body = content === undefined ? undefined : Buffer.from(JSON.stringify(content));
   // Not `fetch`, which adds `Sec-Fetch-Mode`.

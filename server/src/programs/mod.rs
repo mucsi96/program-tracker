@@ -1,4 +1,4 @@
-//! The programs: devices store and read them, and the owner reads the favorites.
+//! The programs: devices store, read and mark them, and the owner reads the favorites.
 
 mod library;
 mod store;
@@ -19,7 +19,7 @@ use crate::extract::Path;
 use store::{Program, ProgramSummary};
 
 /// The routes for devices, below `/api`.
-pub const DEVICE_PATHS: [&str; 2] = [library::PATH, submission::PATH];
+pub const DEVICE_PATHS: [&str; 3] = [library::PATH, library::FAVORITE_PATH, submission::PATH];
 
 pub fn routes() -> Router<AppState> {
     Router::new()
