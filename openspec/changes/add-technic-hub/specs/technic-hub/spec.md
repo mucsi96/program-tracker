@@ -61,39 +61,72 @@ follow changes within 2 seconds, except the battery level, which may take a minu
 - **WHEN** he switches off a connected hub
 - **THEN** it is no longer shown as connected, and the menu says that the connection ended
 
-### Requirement: Try out the ports with keys
+### Requirement: Choose a connected port with the arrow keys
 
-The menu SHALL offer for each port one key that runs it forward and one that runs it backward. Pressing the key of the
-running direction again SHALL stop the port. The menu SHALL show which ports run in which direction.
+Left and Right SHALL move the selection across the ports that have something plugged in, in the order A to D and on
+to the next hub. Empty ports SHALL be skipped. A hub with nothing plugged in SHALL be selectable as a whole. The
+menu SHALL show clearly what is selected.
 
-#### Scenario: Forward and stop
+#### Scenario: Skip an empty port
 
-- **GIVEN** a motor on port A
-- **WHEN** he presses Q
-- **THEN** the motor turns, and port A is shown as running forward
-- **AND** pressing Q again stops it
+- **GIVEN** motors on ports A and C, nothing on port B, and port A is selected
+- **WHEN** he presses Right
+- **THEN** port C is selected
 
-#### Scenario: Change direction
+#### Scenario: On to the next hub
 
-- **GIVEN** the motor on port A runs forward
-- **WHEN** he presses A
-- **THEN** it turns the other way
+- **GIVEN** two hubs are connected and the last used port of the first one is selected
+- **WHEN** he presses Right
+- **THEN** the first used port of the second hub is selected
 
-#### Scenario: Two motors
+#### Scenario: Selected part is unplugged
 
-- **WHEN** he presses the forward keys of ports A and B
-- **THEN** both motors turn at the same time
+- **WHEN** he unplugs the part on the selected port while others are plugged in
+- **THEN** another used port is selected
 
-#### Scenario: Two hubs
+#### Scenario: Selecting changes no motor
 
-- **GIVEN** two hubs are connected
-- **WHEN** he selects the second one and presses Q
-- **THEN** only the motor on the second hub turns
+- **GIVEN** the motor on port A runs
+- **WHEN** he selects port C and starts its motor
+- **THEN** both motors run
 
-#### Scenario: Empty port
+### Requirement: Drive the selected port in six speed steps
 
-- **WHEN** he presses the key of an empty port
-- **THEN** nothing runs, and the menu says that nothing is plugged in there
+Up SHALL change the speed of the selected port by one step in one direction, and Down by one step in the other. Each
+direction SHALL have six steps, the sixth being full power. Pressing the key against the running direction SHALL slow
+the port down step by step to a stop before it turns the other way. The menu SHALL show direction and step of every
+port.
+
+#### Scenario: Start and speed up
+
+- **GIVEN** the selected motor stands still
+- **WHEN** he presses Up three times
+- **THEN** it starts with the first press and turns faster with each further one
+- **AND** the port is shown as running in that direction at step 3 of 6
+
+#### Scenario: Other direction
+
+- **GIVEN** the selected motor stands still
+- **WHEN** he presses Down twice
+- **THEN** it turns the other way at step 2 of 6
+
+#### Scenario: Fastest step
+
+- **GIVEN** the selected motor runs at step 6
+- **WHEN** he presses the same key again
+- **THEN** it stays at step 6
+
+#### Scenario: Slow down and turn around
+
+- **GIVEN** the selected motor runs at step 1 after pressing Up
+- **WHEN** he presses Down twice
+- **THEN** it stops with the first press and turns the other way at step 1 with the second
+
+#### Scenario: Nothing to drive
+
+- **GIVEN** nothing is plugged into the hub
+- **WHEN** he presses Up
+- **THEN** nothing runs, and the menu says to plug something in
 
 ### Requirement: Motors can always be stopped
 
@@ -124,7 +157,7 @@ or shuts down the Spectrum. The menu SHALL show how many hubs are connected.
 
 #### Scenario: Disconnect
 
-- **WHEN** he disconnects the selected hub with the key the menu names
+- **WHEN** he disconnects the hub of the selected port with the key the menu names
 - **THEN** it is no longer connected and is not connected again until it is switched on again
 
 ### Requirement: Bluetooth problems are explained

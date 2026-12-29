@@ -9,7 +9,8 @@ drive his models. The first step is a connection he can see and try out from the
 
 - The Spectrum's menu gets "Technic Hub". It finds hubs that are switched on, connects them over Bluetooth, and shows live
   what is connected: name, battery, and what is plugged into ports A to D.
-- With a few keys he runs the motors and lights of the selected hub in both directions and stops them.
+- With the arrow keys he chooses a connected port (left, right) and drives it in either direction in six speed steps (up,
+  down). Space stops everything.
 - A connected hub stays connected when he goes back to the menu or into Fuse, and the menu shows it.
 - Bluetooth is switched on again on the Pi. The boot trimming had disabled it.
 - Out of scope, planned for later changes: driving a hub from a BASIC program in Fuse, PlayStation and Xbox controllers, and
