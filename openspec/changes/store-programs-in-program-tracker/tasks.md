@@ -5,7 +5,7 @@ Testing follows the `testing` skill: every behavior of the server and the web ap
 
 ## 1. Let the devices' routes pass the gateway (p07 PR)
 
-- [ ] 1.1 In `p07`, add `GET` and `POST /api/device/programs` and `PUT /api/device/programs/favorite` to `excluded_routes` in `program_tracker.tf`; verify `terraform plan` shows only the changed gateway routes, apply it after the owner approves, and verify with `curl` that each answers from the server (404) instead of redirecting to the sign-in
+- [x] 1.1 In `p07`, add `GET` and `POST /api/device/programs` and `PUT /api/device/programs/favorite` to `excluded_routes` in `program_tracker.tf`; verify `terraform plan` shows only the changed gateway routes, apply it after the owner approves, and verify with `curl` that each answers from the server (404) instead of redirecting to the sign-in
 
 ## 2. Favorites and the devices' library on the server
 
