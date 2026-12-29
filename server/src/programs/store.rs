@@ -1,6 +1,7 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use diesel::dsl::{auto_type, exists, not};
+use diesel::upsert::excluded;
 use diesel::{
     AsChangeset, ExpressionMethods, OptionalEmptyChangesetExtension, OptionalExtension, QueryDsl,
     QueryResult, Queryable,
@@ -204,26 +205,45 @@ struct Files<'a> {
     screenshot: Option<&'a [u8]>,
 }
 
-/// Adds the submission as the program's next version and marks the program as
-/// favorite, because a device sends what the owner shall see. If its listing is
-/// the latest version's, only the files it carries replace that version's.
+/// Stores the submission and marks its program as favorite, because a device
+/// sends what the owner shall see.
+pub async fn submit_as_favorite(
+    conn: &mut AsyncPgConnection,
+    submission: &Submission,
+) -> QueryResult<Stored> {
+    conn.transaction(async |conn| {
+        let stored = submit(conn, submission).await?;
+        diesel::update(programs::table)
+            .filter(programs::language.eq(submission.language.as_str()))
+            .filter(programs::name.eq(&submission.name))
+            .set(programs::favorite.eq(true))
+            .execute(conn)
+            .await?;
+        Ok(stored)
+    })
+    .await
+}
+
+/// Adds the submission as the program's next version. If its listing is the
+/// latest version's, only the files it carries replace that version's. A new
+/// program is no favorite, and an existing one keeps its mark.
 pub async fn submit(conn: &mut AsyncPgConnection, submission: &Submission) -> QueryResult<Stored> {
     let files = Files {
         tape: submission.tape.as_deref(),
         screenshot: submission.screenshot.as_deref(),
     };
     conn.transaction(async |conn| {
-        // The update also locks the row until the commit, so no other
-        // submission takes the same number.
+        // The update changes nothing, but returns the ID of an existing program
+        // and locks its row until the commit, so no other submission takes the
+        // same number.
         let program_id: Uuid = diesel::insert_into(programs::table)
             .values((
                 programs::name.eq(&submission.name),
                 programs::language.eq(submission.language.as_str()),
-                programs::favorite.eq(true),
             ))
             .on_conflict((programs::language, programs::name))
             .do_update()
-            .set(programs::favorite.eq(true))
+            .set(programs::name.eq(excluded(programs::name)))
             .returning(programs::id)
             .get_result(conn)
             .await?;

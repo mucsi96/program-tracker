@@ -15,16 +15,24 @@ export type Submission = {
   screenshot?: Buffer;
 };
 
-/** Submits a program with the given bearer token, or without one for `null`. */
+/** Sends a program with the given bearer token, or without one for `null`. It becomes a favorite. */
 export async function submitProgram(token: string | null, submission: Submission) {
-  const { name, language = "sinclair-basic", listing = `10 REM ${name}`, tape, screenshot } = submission;
-  return postSubmission(token, {
+  return postSubmission(token, toJson(submission));
+}
+
+/** Saves a program with the given bearer token, or without one for `null`. Its mark stays as it is. */
+export async function saveProgram(token: string | null, submission: Submission) {
+  return send(token, "POST", "/api/device/programs", toJson(submission));
+}
+
+function toJson({ name, language = "sinclair-basic", listing = `10 REM ${name}`, tape, screenshot }: Submission) {
+  return {
     name,
     language,
     listing,
     tape: tape?.toString("base64"),
     screenshot: screenshot?.toString("base64"),
-  });
+  };
 }
 
 /** Posts any JSON to the submission endpoint, also what no device would send. */

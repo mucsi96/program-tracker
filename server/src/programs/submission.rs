@@ -1,6 +1,6 @@
-//! What a device sends: a program's listing with an optional tape and
+//! What a device saves or sends: a program's listing with an optional tape and
 //! screenshot. It becomes the program's next version, unless the listing is
-//! still the latest one.
+//! still the latest one. Sending also marks the program as favorite.
 
 use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
@@ -10,6 +10,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::{Deserialize, Serialize};
 
+use super::library;
 use super::store::{self, Stored};
 use crate::AppState;
 use crate::db::DbConn;
@@ -27,7 +28,10 @@ const MAX_BODY: usize = 512 * KB;
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route(PATH, post(submit).layer(DefaultBodyLimit::max(MAX_BODY)))
+    Router::new()
+        .route(library::PATH, post(save))
+        .route(PATH, post(send))
+        .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
 /// The request as sent. A missing text counts as an empty one, so it gets the
@@ -135,22 +139,37 @@ struct Submitted {
     version: i32,
 }
 
-/// Answers 201 for a new version and 200 for an unchanged listing.
-async fn submit(
+async fn save(
     _: DeviceTokenHolder,
     DbConn(mut conn): DbConn,
     extract::Json(raw): extract::Json<RawSubmission>,
 ) -> Result<(StatusCode, Json<Submitted>), AppError> {
     let submission = Submission::try_from(raw).map_err(AppError::BadRequest)?;
-    let (status, version) = match store::submit(&mut conn, &submission).await? {
+    let stored = store::submit(&mut conn, &submission).await?;
+    Ok(answer(submission, stored))
+}
+
+async fn send(
+    _: DeviceTokenHolder,
+    DbConn(mut conn): DbConn,
+    extract::Json(raw): extract::Json<RawSubmission>,
+) -> Result<(StatusCode, Json<Submitted>), AppError> {
+    let submission = Submission::try_from(raw).map_err(AppError::BadRequest)?;
+    let stored = store::submit_as_favorite(&mut conn, &submission).await?;
+    Ok(answer(submission, stored))
+}
+
+/// 201 for a new version and 200 for an unchanged listing.
+fn answer(submission: Submission, stored: Stored) -> (StatusCode, Json<Submitted>) {
+    let (status, version) = match stored {
         Stored::NewVersion(number) => (StatusCode::CREATED, number),
         Stored::Unchanged(number) => (StatusCode::OK, number),
     };
-    Ok((
+    (
         status,
         Json(Submitted {
             name: submission.name,
             version,
         }),
-    ))
+    )
 }

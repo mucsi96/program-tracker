@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { screenColor, textLines } from "../app.ts";
 import { createDeviceToken, createProgram } from "../db.ts";
-import { submitProgram } from "../device.ts";
+import { saveProgram, submitProgram } from "../device.ts";
 import { expect, test } from "../fixtures.ts";
 import { colors, screenshot } from "../screenshot.ts";
 
@@ -37,6 +37,17 @@ test("sending a program marks it as favorite", async ({ page }) => {
 
   await page.goto("/");
   await expect(programCards(page).getByRole("heading")).toHaveText(["summe"]);
+});
+
+test("Saved after marking", async ({ page }) => {
+  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+  const { id } = await createProgram({ name: "ratespiel", versions: [{ listing: "10 REM eins" }] });
+
+  await saveProgram(token, { name: "ratespiel", listing: "10 REM zwei" });
+
+  await page.goto(`/programs/${id}`);
+  await expect(versions(page)).toHaveText([/^Version 2/, /^Version 1/]);
+  await expect(listing(page)).toHaveText("10 REM zwei");
 });
 
 test("Changed program", async ({ page }) => {
