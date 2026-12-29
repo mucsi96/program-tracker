@@ -55,21 +55,22 @@ until I open an old link.
 spectrum-launcher/src/
   tracker.rs   replaces outbox.rs: programs(), save(), set_favorite() over HTTPS
   session.rs   replaces screenshot.rs: what Fuse saved and ran, turned into saves while it runs
+  library.rs   the loaded programs and what still has to be stored, kept up to date by a thread
   menu.rs      the list from Program Tracker, F, messages
 ```
 
 - **Fuse still needs files, so they live in memory.** A session gets a folder below `$XDG_RUNTIME_DIR`, a tmpfs. The
-  opened program is written there as a TAP, and `FUSE_SAVE_DIR` points to it. The folder is deleted when everything in it is
-  stored. If `$XDG_RUNTIME_DIR` is missing, the launcher refuses to start Fuse instead of quietly using the card.
-- **Saves go out while Fuse runs.** A thread looks into the folder twice a second and hands new saves and runs to `Session`, a
+  opened program is written there as a TAP, and `FUSE_SAVE_DIR` points to it. The folder is deleted when Fuse is
+  closed; what isn't stored yet is in the launcher's memory by then. If `$XDG_RUNTIME_DIR` is missing, the launcher refuses to start Fuse instead of quietly using the card.
+- **Saves go out while Fuse runs.** The launcher looks into the folder twice a second and hands new saves and runs to `Session`, a
   pure state machine that answers with what to store. Polling a folder in memory costs nothing and needs no
-  inotify crate and no change to Fuse. When Fuse is closed, the thread looks a last time.
+  inotify crate and no change to Fuse. When Fuse is closed, it looks a last time.
 - **Which screenshot belongs to which program** follows the same rule as now, exactly the same code, but step by step:
   - A save is stored with the screen of the last run of its code, if there was one in this session.
   - A run is stored again with each program whose latest code it is. The listing is unchanged, so the server only
     adds the screenshot.
   - A changed listing makes a new version, which has no screenshot by itself. The launcher deletes nothing.
-- **A failed save stays in the session's queue** and is tried again every 5 seconds, also in the menu, in the order of
+- **A failed save stays in the library's queue** and is tried again every 5 seconds, also in the menu, in the order of
   saving. A 400 or 413 is dropped with a message. The queue is only in memory, as decided: it survives an
   interruption, not switching off.
 - **The menu loads in a thread.** It shows that it is loading, then the list or the reason. After an error it tries again every
