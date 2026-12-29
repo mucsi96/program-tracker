@@ -75,12 +75,12 @@ is over 200 KB, or a tape over 64 KB. A refused submission SHALL change nothing.
 In the Spectrum's program menu, pressing S SHALL send the selected program with its listing, a tape that
 starts by itself, and its screenshot when there is one. Without a connection the program SHALL be kept and
 sent with the next send or the next start of the menu. The menu SHALL stay usable while sending and SHALL
-say what happened in one short sentence.
+say what happened in one short German sentence.
 
 #### Scenario: Sent
 
 - **WHEN** he selects "ratespiel" and presses S
-- **THEN** the menu says "ratespiel was sent!"
+- **THEN** the menu says "ratespiel wurde gesendet!"
 
 #### Scenario: No connection
 
@@ -92,7 +92,7 @@ say what happened in one short sentence.
 
 - **GIVEN** the device's token was revoked
 - **WHEN** he sends a program
-- **THEN** the menu says the Spectrum is not connected to Program Tracker and to ask a grown-up
+- **THEN** the menu says in German that the Spectrum is not connected to Program Tracker and to ask a grown-up
 - **AND** the program is kept and goes out once a valid token is configured
 
 ### Requirement: The Spectrum keeps the screen of a run as the screenshot
