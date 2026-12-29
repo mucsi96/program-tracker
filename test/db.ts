@@ -35,22 +35,28 @@ export type VersionFixture = {
 
 export type ProgramFixture = {
   name: string;
+  /** Whether the owner sees it; true unless given. */
+  favorite?: boolean;
   /** Oldest first, numbered from 1; one version with the defaults unless given. */
   versions?: VersionFixture[];
 };
 
 /** Inserts a Sinclair BASIC program with its versions, as submissions would have stored it. */
-export async function createProgram({ name, versions = [{}] }: ProgramFixture): Promise<{ id: string }> {
+export async function createProgram({
+  name,
+  favorite = true,
+  versions = [{}],
+}: ProgramFixture): Promise<{ id: string }> {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const {
       rows: [{ id }],
     } = await client.query<{ id: string }>(
-      `INSERT INTO program_tracker.programs (name, language, created_at)
-       VALUES ($1, 'sinclair-basic', coalesce($2, now()))
+      `INSERT INTO program_tracker.programs (name, language, favorite, created_at)
+       VALUES ($1, 'sinclair-basic', $2, coalesce($3, now()))
        RETURNING id`,
-      [name, versions[0]?.submittedAt ?? null],
+      [name, favorite, versions[0]?.submittedAt ?? null],
     );
     for (const [index, version] of versions.entries()) {
       await client.query(

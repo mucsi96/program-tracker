@@ -1,5 +1,4 @@
 use diesel::dsl::{exists, not};
-use diesel::upsert::excluded;
 use diesel::{
     AsChangeset, ExpressionMethods, OptionalEmptyChangesetExtension, OptionalExtension, QueryDsl,
     QueryResult, Queryable,
@@ -51,7 +50,7 @@ pub struct Version {
     has_tape: bool,
 }
 
-/// The most recently submitted program first.
+/// The favorites, the most recently submitted first.
 pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<ProgramSummary>> {
     let newer = diesel::alias!(program_versions as newer);
     let has_newer = exists(
@@ -65,6 +64,7 @@ pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<ProgramSummar
     );
     programs::table
         .inner_join(program_versions::table)
+        .filter(programs::favorite)
         .filter(not(has_newer))
         .select((
             programs::id,
@@ -79,10 +79,11 @@ pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<ProgramSummar
         .await
 }
 
-/// The program with all its versions, or `None` when there is none with this ID.
+/// The program with all its versions, or `None` when no favorite has this ID.
 pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<Program>> {
     let Some((name, language)) = programs::table
         .find(id)
+        .filter(programs::favorite)
         .select((programs::name, programs::language))
         .first(conn)
         .await
@@ -110,13 +111,15 @@ pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<
     }))
 }
 
-/// The version's PNG, or `None` when it has none or there is no such version.
+/// The version's PNG, or `None` when it has none or no favorite has this version.
 pub async fn screenshot(
     conn: &mut AsyncPgConnection,
     program_id: Uuid,
     number: i32,
 ) -> QueryResult<Option<Vec<u8>>> {
     program_versions::table
+        .inner_join(programs::table)
+        .filter(programs::favorite)
         .filter(program_versions::program_id.eq(program_id))
         .filter(program_versions::number.eq(number))
         .select(program_versions::screenshot)
@@ -126,13 +129,15 @@ pub async fn screenshot(
         .map(Option::flatten)
 }
 
-/// The version's TAP file, or `None` when it has none or there is no such version.
+/// The version's TAP file, or `None` when it has none or no favorite has this version.
 pub async fn tape(
     conn: &mut AsyncPgConnection,
     program_id: Uuid,
     number: i32,
 ) -> QueryResult<Option<Vec<u8>>> {
     program_versions::table
+        .inner_join(programs::table)
+        .filter(programs::favorite)
         .filter(program_versions::program_id.eq(program_id))
         .filter(program_versions::number.eq(number))
         .select(program_versions::tape)
@@ -156,24 +161,26 @@ struct Files<'a> {
     screenshot: Option<&'a [u8]>,
 }
 
-/// Adds the submission as the program's next version. If its listing is the
-/// latest version's, only the files it carries replace that version's.
+/// Adds the submission as the program's next version and marks the program as
+/// favorite, because a device sends what the owner shall see. If its listing is
+/// the latest version's, only the files it carries replace that version's.
 pub async fn submit(conn: &mut AsyncPgConnection, submission: &Submission) -> QueryResult<Stored> {
     let files = Files {
         tape: submission.tape.as_deref(),
         screenshot: submission.screenshot.as_deref(),
     };
     conn.transaction(async |conn| {
-        // The update changes nothing, but unlike DO NOTHING it locks the row
-        // until the commit, so no other submission takes the same number.
+        // The update also locks the row until the commit, so no other
+        // submission takes the same number.
         let program_id: Uuid = diesel::insert_into(programs::table)
             .values((
                 programs::name.eq(&submission.name),
                 programs::language.eq(submission.language.as_str()),
+                programs::favorite.eq(true),
             ))
             .on_conflict((programs::language, programs::name))
             .do_update()
-            .set(programs::name.eq(excluded(programs::name)))
+            .set(programs::favorite.eq(true))
             .returning(programs::id)
             .get_result(conn)
             .await?;

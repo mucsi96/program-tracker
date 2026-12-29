@@ -60,10 +60,22 @@ test.describe("program list", () => {
     await expect(screen(page, "summe")).toHaveCount(0);
   });
 
+  test("Only favorites", async ({ page }) => {
+    await createProgram({ name: "ratespiel" });
+    await createProgram({ name: "test", favorite: false });
+
+    await page.goto("/");
+
+    await expect(programCards(page).getByRole("heading")).toHaveText(["ratespiel"]);
+  });
+
   test("No programs yet", async ({ page }) => {
+    await createProgram({ name: "test", favorite: false });
+
     await page.goto("/");
 
     await expect(page.getByRole("heading", { name: "No programs yet" })).toBeVisible();
+    await expect(page.getByText("once they are marked as favorite on the Spectrum")).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: "Settings > Devices" })).toHaveAttribute(
       "href",
       "/settings/devices",

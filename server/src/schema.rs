@@ -29,6 +29,7 @@ pub mod program_tracker {
             name -> Text,
             language -> Text,
             created_at -> Timestamptz,
+            favorite -> Bool,
         }
     }
 
