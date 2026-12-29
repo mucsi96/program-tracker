@@ -43,7 +43,7 @@ A role of its own follows the `auth` skill, one per area. The device route retur
   and `img` is replaced by its description. Writing a Markdown renderer isn't worth it.
 - `submissionDay()` already writes "today" and "6 days ago", and is used for the day of sending.
 
-### Reading on the TV
+### Reading on the screen
 
 `pulldown-cmark` (MSRV 1.71, the launcher needs 1.85) reads Markdown. One pure function turns its events into
 styled ratatui lines: headings bold and yellow, bold as bold, bullets as `•`, code in green with its spaces,

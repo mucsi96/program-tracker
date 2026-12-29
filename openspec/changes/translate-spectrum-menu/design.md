@@ -26,6 +26,8 @@ The texts are string literals in `menu.rs`, plus reasons that other modules retu
 - **`Outcome::Refused` loses its reason.** The server's reasons are for developers, and the launcher never
   builds a program that gets one in normal use. Translating them by their text would break silently whenever the server's
   wording changes. The reason can still be found by sending the same program with `curl`.
+- **A waiting file that can't be read is its own outcome,** `Outcome::Unreadable`. It was a `Refused` before, but
+  Program Tracker was never asked, so the menu says "Ich kann NAME nicht senden."
 - **Texts address him with "du"**, short and in the present tense, like the worksheets in
   `spectrum-basic-challenges`.
 
@@ -44,8 +46,8 @@ of Debian 13 on 2026-12-29.
 
 ## Risks / Trade-offs
 
-- [The Pi may use another console font] → 1.2 checks the umlauts on the TV.
+- [The Pi may use another console font] → 1.2 checks the umlauts on the screen.
 - [An English text is overlooked] → A unit test covers the messages for every outcome, and 1.2 walks through
   every screen.
 - [German lines are longer than the status line] → The longest sentence with a program name of ten characters
-  has to fit in the TV's width, which a unit test checks for 80 columns. Otherwise the status line gets a second row.
+  has to fit in the screen's width, which a unit test checks for 80 columns. Otherwise the status line gets a second row.

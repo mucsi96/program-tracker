@@ -9,7 +9,7 @@ console, which draws only what its font contains.
 
 **Goals:**
 
-- A mark that certainly appears on the TV.
+- A mark that certainly appears on the screen.
 
 **Non-Goals:**
 
@@ -29,4 +29,4 @@ console, which draws only what its font contains.
 
 ## Risks / Trade-offs
 
-- [The Pi may use a font without `♦`] → 1.2 checks it on the TV. `*` is the fallback.
+- [The Pi may use a font without `♦`] → 1.2 checks it on the screen. `*` is the fallback.
