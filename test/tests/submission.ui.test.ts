@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { screenColor, textLines } from "../app.ts";
 import { createDeviceToken, createProgram } from "../db.ts";
-import { saveProgram, submitProgram } from "../device.ts";
+import { listDevicePrograms, markFavorite, submitProgram } from "../device.ts";
 import { expect, test } from "../fixtures.ts";
 import { colors, screenshot } from "../screenshot.ts";
 
@@ -20,6 +20,8 @@ test("First submission", async ({ page }) => {
     status: 201,
     body: { name: "ratespiel", version: 1 },
   });
+  const [{ id }] = (await listDevicePrograms(token)).body as { id: string }[];
+  await markFavorite(token, { id, favorite: true });
 
   await page.goto("/");
   await expect
@@ -27,27 +29,6 @@ test("First submission", async ({ page }) => {
     .toEqual([["No screenshot", "ratespiel", "Sinclair BASIC · 1 version", "today"]]);
   await page.getByRole("link", { name: "ratespiel" }).click();
   await expect.poll(async () => (await listing(page).allTextContents()).join()).toBe(text);
-});
-
-test("sending a program marks it as favorite", async ({ page }) => {
-  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
-  await createProgram({ name: "summe", favorite: false });
-
-  await submitProgram(token, { name: "summe" });
-
-  await page.goto("/");
-  await expect(programCards(page).getByRole("heading")).toHaveText(["summe"]);
-});
-
-test("Saved after marking", async ({ page }) => {
-  const { token } = await createDeviceToken({ name: "ZX Spectrum" });
-  const { id } = await createProgram({ name: "ratespiel", versions: [{ listing: "10 REM eins" }] });
-
-  await saveProgram(token, { name: "ratespiel", listing: "10 REM zwei" });
-
-  await page.goto(`/programs/${id}`);
-  await expect(versions(page)).toHaveText([/^Version 2/, /^Version 1/]);
-  await expect(listing(page)).toHaveText("10 REM zwei");
 });
 
 test("Changed program", async ({ page }) => {
@@ -72,16 +53,18 @@ test("Changed program", async ({ page }) => {
 
 test("names are compared exactly, after trimming", async ({ page }) => {
   const { token } = await createDeviceToken({ name: "ZX Spectrum" });
-  await submitProgram(token, { name: "summe", listing: "10 REM eins" });
+  await createProgram({ name: "summe", versions: [{ listing: "10 REM eins" }] });
+  await createProgram({ name: "Summe", versions: [{ listing: "10 REM eins" }] });
 
   await submitProgram(token, { name: "  summe ", listing: "10 REM zwei" });
+  await submitProgram(token, { name: "Summe", listing: "10 REM zwei" });
   await submitProgram(token, { name: "Summe", listing: "10 REM drei" });
 
   await page.goto("/");
   await expect
     .poll(() => textLines(programCards(page)))
     .toEqual([
-      ["No screenshot", "Summe", "Sinclair BASIC · 1 version", "today"],
+      ["No screenshot", "Summe", "Sinclair BASIC · 3 versions", "today"],
       ["No screenshot", "summe", "Sinclair BASIC · 2 versions", "today"],
     ]);
 });
@@ -152,16 +135,19 @@ test("a new screenshot replaces that of the latest version only", async ({ page 
 
 test("Revoked token is refused", async ({ page }) => {
   const { token } = await createDeviceToken({ name: "ZX Spectrum" });
-  await submitProgram(token, { name: "ratespiel" });
+  await createProgram({ name: "ratespiel", versions: [{ listing: "10 REM eins" }] });
+  expect((await submitProgram(token, { name: "ratespiel", listing: "10 REM zwei" })).status).toBe(201);
   await page.goto("/settings/devices");
 
   await page.getByRole("button", { name: "Revoke ZX Spectrum" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Revoke token" }).click();
   await expect(page.getByRole("heading", { name: "No devices yet" })).toBeVisible();
 
-  expect((await submitProgram(token, { name: "summe" })).status).toBe(401);
+  expect((await submitProgram(token, { name: "ratespiel", listing: "10 REM drei" })).status).toBe(401);
   await page.goto("/");
-  await expect(programCards(page).getByRole("heading")).toHaveText(["ratespiel"]);
+  await expect
+    .poll(() => textLines(programCards(page)))
+    .toEqual([["No screenshot", "ratespiel", "Sinclair BASIC · 2 versions", "today"]]);
 });
 
 test("Last use is shown", async ({ page }) => {

@@ -54,7 +54,6 @@ Add one only when a spec requires it.
 - **Gateway exclusion**:
   - An exact method and path in p07 `excluded_routes`. Ship it together with the p07 change.
   - The only exclusions are the routes for devices (`spectrum-launcher` on the ZX Spectrum):
-    - `POST /api/device/submissions`
     - `GET` and `POST /api/device/programs`
     - `PUT /api/device/programs/favorite`
   - They authenticate with a device token:

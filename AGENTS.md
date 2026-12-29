@@ -113,9 +113,9 @@ shadcn/ui's theme variables onto that palette. Use it as the app's Tailwind them
 
 ## Related repositories
 
-- `mucsi96/zx-spectrum`: the device. `spectrum-launcher` submits programs, `fuse-savehook.patch` saves the
-  tape and the screenshot. It is the only client of `POST /api/device/submissions`, so a change to that
-  request needs a change there.
+- `mucsi96/zx-spectrum`: the device. `spectrum-launcher` lists, opens, saves and marks programs, `fuse-savehook.patch`
+  saves the tape and the screenshot. It is the only client of the routes below `/api/device/`, so a change to
+  them needs a change there.
 - `mucsi96/p07`: the platform registration (`program_tracker.tf`).
 
 ## Codex automation
