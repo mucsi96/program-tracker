@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import { getAccessToken } from "../auth.ts";
 import { createDeviceToken, createProgram, getVersions } from "../db.ts";
-import { listDevicePrograms, saveProgram } from "../device.ts";
+import { listDevicePrograms, markFavorite, saveProgram } from "../device.ts";
 import { screenshot } from "../screenshot.ts";
 import { tape } from "../tape.ts";
 
@@ -100,4 +100,26 @@ test("only a device token can save", async () => {
     expect(await saveProgram(wrong, { name: "summe" })).toEqual(unauthorized);
   }
   expect(await getVersions()).toEqual([]);
+});
+
+test("a program with an unknown ID cannot be marked", async () => {
+  await createProgram({ name: "summe", favorite: false });
+
+  expect(await markFavorite(token, { id: "7d0f3c52-6a1e-4b8f-9c37-2f5e8a1b4d60", favorite: true })).toEqual({
+    status: 404,
+    challenge: undefined,
+    body: { error: "Not found" },
+  });
+
+  expect((await listDevicePrograms(token)).body).toMatchObject([{ name: "summe", favorite: false }]);
+});
+
+test("only a device token can mark", async () => {
+  const { id } = await createProgram({ name: "summe", favorite: false });
+
+  for (const wrong of [null, await getAccessToken()]) {
+    expect(await markFavorite(wrong, { id, favorite: true })).toEqual(unauthorized);
+  }
+
+  expect((await listDevicePrograms(token)).body).toMatchObject([{ name: "summe", favorite: false }]);
 });

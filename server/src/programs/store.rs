@@ -123,6 +123,19 @@ pub async fn library(conn: &mut AsyncPgConnection) -> QueryResult<Vec<LibraryPro
         .await
 }
 
+/// Marks the program as favorite or removes its mark. False when no program has this ID.
+pub async fn set_favorite(
+    conn: &mut AsyncPgConnection,
+    id: Uuid,
+    favorite: bool,
+) -> QueryResult<bool> {
+    let updated = diesel::update(programs::table.find(id))
+        .set(programs::favorite.eq(favorite))
+        .execute(conn)
+        .await?;
+    Ok(updated > 0)
+}
+
 /// The program with all its versions, or `None` when no favorite has this ID.
 pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<Program>> {
     let Some((name, language)) = programs::table
