@@ -46,8 +46,8 @@ of Debian 13 on 2026-12-29.
 
 ## Risks / Trade-offs
 
-- [The Pi may use another console font] → 1.2 checks the umlauts on the TV.
+- [The Pi may use another console font] → 1.2 checks the umlauts on the screen.
 - [An English text is overlooked] → A unit test covers the messages for every outcome, and 1.2 walks through
   every screen.
 - [German lines are longer than the status line] → The longest sentence with a program name of ten characters
-  has to fit in the TV's width, which a unit test checks for 80 columns. Otherwise the status line gets a second row.
+  has to fit in the screen's width, which a unit test checks for 80 columns. Otherwise the status line gets a second row.

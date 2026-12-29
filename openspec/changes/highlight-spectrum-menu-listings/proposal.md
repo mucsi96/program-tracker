@@ -3,7 +3,7 @@
 ## Why
 
 The menu on the Spectrum shows a program's listing as plain white text. The web app already colors it. With the
-same colors on the TV, my son sees the structure of a program at a glance and finds a forgotten quotation mark
+same colors on the screen, my son sees the structure of a program at a glance and finds a forgotten quotation mark
 or a misspelled command more easily.
 
 ## What Changes

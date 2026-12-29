@@ -8,7 +8,7 @@ assignment from Program Tracker, so that he finds it on his Spectrum, reads it t
 ## What Changes
 
 - The web app gets a page for assignments: write one in Markdown with a preview, change it, delete it.
-- The Spectrum's menu gets "Aufgaben", where he reads them on the TV, in German around my text.
+- The Spectrum's menu gets "Aufgaben", where he reads them on the screen, in German around my text.
 - He prints the selected assignment with one key on the Wi-Fi printer, as a clean A4 page.
 - The signed-in owner needs a new role, `manageAssignments`.
 - Out of scope: drafts, handing in or grading, linking an assignment with a program, a mark for new or read ones, pictures
