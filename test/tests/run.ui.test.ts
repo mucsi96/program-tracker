@@ -12,11 +12,16 @@ const blueScreen = "10 PAPER 1: CLS";
 const greenForSeven = "10 PAPER 1: CLS\n20 INPUT n\n30 IF n=7 THEN PAPER 4: CLS";
 
 const run = (page: Page) => page.getByRole("button", { name: "Run" });
+const tryAgain = (page: Page) => page.getByRole("button", { name: "Try again" });
+const failure = (page: Page) => page.getByRole("alert").filter({ hasText: "Could not start the emulator" });
 const emulator = (page: Page) => page.getByTitle("Running program");
 const emulatorScreen = (page: Page) => emulator(page).contentFrame().getByRole("img", { name: "Spectrum screen" });
 
 /** The emulator has to load, boot and read the tape first, which can take long on CI. */
 const booted = { timeout: 20_000 };
+
+/** A failure shows only after waiting for the files, or after asking for the tape repeatedly. */
+const givenUp = { timeout: 15_000 };
 
 /** Held for some frames, because the Spectrum looks at its keyboard once per frame. */
 const press = (page: Page, key: string) => page.keyboard.press(key, { delay: 100 });
@@ -137,4 +142,62 @@ test("Stop", async ({ page }) => {
   await expect(emulator(page)).toHaveCount(0);
   await expect.poll(() => screenColor(storedScreen)).toEqual(colors.blue);
   await expect(run(page)).toBeVisible();
+});
+
+test("Emulator does not load", async ({ page }) => {
+  const { id } = await createProgram({
+    name: "rot",
+    versions: [{ listing: redScreen, tape: tape("rot", redScreen), screenshot: screenshot("blue") }],
+  });
+  await page.route("**/emulator/**", (route) => route.abort());
+  await page.goto(`/programs/${id}`);
+
+  await run(page).click();
+
+  await expect(failure(page)).toBeVisible(givenUp);
+  await expect(emulator(page)).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("img", { name: "Screen of rot" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Listing" }).getByRole("code")).toHaveText(redScreen);
+
+  await page.unroute("**/emulator/**");
+  await tryAgain(page).click();
+
+  await expect(failure(page)).toHaveCount(0);
+  await expect.poll(() => screenColor(emulatorScreen(page)), booted).toEqual(paper.red);
+});
+
+// The player itself loads in these, but not what it needs.
+for (const file of ["jsspeccy.js", "jsspeccy-core.wasm", "roms/48.rom"]) {
+  test(`Emulator does not load without ${file}`, async ({ page, context }) => {
+    const { id } = await createProgram({
+      name: "rot",
+      versions: [{ listing: redScreen, tape: tape("rot", redScreen) }],
+    });
+    // The worker's requests are the context's, not the page's.
+    await context.route(`**/jsspeccy/${file}`, (route) => route.abort());
+    await page.goto(`/programs/${id}`);
+
+    await run(page).click();
+
+    await expect(failure(page)).toBeVisible(givenUp);
+    await expect(tryAgain(page)).toBeVisible();
+  });
+}
+
+test("Tape does not load", async ({ page }) => {
+  const { id } = await createProgram({
+    name: "rot",
+    versions: [{ listing: redScreen, tape: tape("rot", redScreen) }],
+  });
+  await page.route("**/tape", (route) => route.abort());
+  await page.goto(`/programs/${id}`);
+
+  await run(page).click();
+
+  await expect(failure(page)).toBeVisible(givenUp);
+
+  await page.unroute("**/tape");
+  await tryAgain(page).click();
+
+  await expect.poll(() => screenColor(emulatorScreen(page)), booted).toEqual(paper.red);
 });

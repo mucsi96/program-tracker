@@ -36,7 +36,7 @@ client/src/
   programs/      ProgramsPage.tsx, ProgramPage.tsx, Screen.tsx, Listing.tsx, api.ts, submissionDay.ts, sinclairBasic.ts
   emulator/      Emulator.tsx (the iframe and its messages)
   settings/      SettingsPage.tsx, DevicesSection.tsx, api.ts
-client/public/emulator/3.2-1/   player.html (ours); JSSpeccy is added next to it by the build
+client/public/emulator/3.2-2/   player.html (ours); JSSpeccy is added next to it by the build
 test/
   device.ts      submitProgram()
 ```
@@ -114,7 +114,8 @@ converted by `spectrum-launcher tap`:
 
 The player posts `ready` on load and answers a tape with `started` or `failed`. The app sends only to the
 frame's origin and accepts messages only from that frame's window; the player accepts them only from its
-parent. The app treats no `ready` within 10 seconds as a failure. The frame's address is resolved against
+parent. The app treats no `ready` within 10 seconds, or no `started` within 10 seconds of the tape, as a
+failure: JSSpeccy doesn't report when its worker can't load the core. The frame's address is resolved against
 `import.meta.url`, which is the asset origin in production and the pod in tests. The frame has
 `allow="autoplay"` and gets focus on start. JSSpeccy's own menu and toolbar are off, so the screen fills the
 frame like the screenshot it replaces. The player lets Tab through, which JSSpeccy would swallow like every
@@ -125,7 +126,7 @@ GitHub release, checks its SHA-256
 (`5434b5565da96a05089491f722c8fbcd8b3b70ab0277746309d2ee1db1fdbcb9`) and unpacks `jsspeccy/` and
 `COPYING`, without the source map. The npm package can't be used: it holds only the sources. Assets are
 published as immutable and these files have no content hash, so they live in a versioned folder,
-`emulator/3.2-1/`, whose name changes whenever its contents do.
+`emulator/3.2-2/`, whose name changes whenever its contents do.
 
 ### On the Spectrum
 

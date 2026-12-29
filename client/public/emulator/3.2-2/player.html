@@ -5,7 +5,9 @@
   has to be the page's origin, and in production scripts come from another
   origin than the app.
 
-  It posts "ready" to the app, which answers with the tape's bytes.
+  It posts "ready" to the app, which answers with the tape's bytes, and then
+  "started" once the emulator has loaded. "failed" can come at any time, but not
+  every failure is noticed here, so the app must not wait forever.
 
   Rename this folder with every change (see scripts/fetch-emulator.mjs).
 -->
@@ -41,11 +43,16 @@
   <body>
     <div id="emulator"></div>
     <script>
+      // Says nothing secret, so any page may hear it.
+      function tellApp(message) {
+        window.parent.postMessage(message, "*")
+      }
+
       function run(tape) {
         const container = document.getElementById("emulator")
         // JSSpeccy tells the format from the end of the address.
         const url = `${URL.createObjectURL(new Blob([tape]))}#program.tap`
-        JSSpeccy(container, {
+        const emulator = JSSpeccy(container, {
           // The 48K loader stops with an error for names longer than 7
           // characters. "usr0" gets to 48K BASIC without it.
           machine: 128,
@@ -56,6 +63,7 @@
           sandbox: true,
           uiEnabled: false,
         })
+        emulator.onReady(() => tellApp("started"))
         const canvas = container.querySelector("canvas")
         canvas.setAttribute("role", "img")
         canvas.setAttribute("aria-label", "Spectrum screen")
@@ -63,6 +71,9 @@
         canvas.parentElement.setAttribute("role", "application")
         canvas.parentElement.setAttribute("aria-label", "ZX Spectrum")
       }
+
+      // JSSpeccy does not handle a ROM or tape loader that can't be fetched.
+      window.addEventListener("unhandledrejection", () => tellApp("failed"))
 
       // JSSpeccy swallows every key. The Spectrum has no Tab, and without it
       // the keyboard could not leave the emulator.
@@ -79,8 +90,7 @@
         window.removeEventListener("message", onMessage)
         run(data)
       })
-      // Says nothing secret, so any page may hear it.
-      window.parent.postMessage("ready", "*")
+      tellApp(window.JSSpeccy ? "ready" : "failed")
     </script>
   </body>
 </html>

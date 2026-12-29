@@ -13,7 +13,7 @@ const release =
   "https://github.com/gasman/jsspeccy3/releases/download/v3.2/jsspeccy-3.2.zip"
 const sha256 =
   "5434b5565da96a05089491f722c8fbcd8b3b70ab0277746309d2ee1db1fdbcb9"
-const destination = join(import.meta.dirname, "../public/emulator/3.2-1")
+const destination = join(import.meta.dirname, "../public/emulator/3.2-2")
 const licence = "COPYING"
 
 // The licence is written last, so with it the emulator is complete.
