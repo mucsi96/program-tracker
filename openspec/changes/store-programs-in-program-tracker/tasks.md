@@ -25,7 +25,7 @@ Testing follows the `testing` skill: every behavior of the server and the web ap
 ## 4. Remove sending
 
 - [x] 4.1 Remove `POST /api/device/submissions` from the server, move `submitProgram()` in `test/device.ts` to the new route, and update the `auth` and `testing` skills, `AGENTS.md`, `README.md` and the context in `openspec/config.yaml`; verify the suite passes and production no longer has the route
-- [ ] 4.2 In `p07`, remove it from `excluded_routes`; verify `terraform plan` shows only that, and apply it after the owner approves
+- [x] 4.2 In `p07`, remove it from `excluded_routes`; verify `terraform plan` shows only that, and apply it after the owner approves
 
 ## Workflow follow-up
 
