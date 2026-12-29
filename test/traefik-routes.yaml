@@ -13,6 +13,13 @@ http:
       service: client
       middlewares: [index-path, index-headers]
       entryPoints: [web]
+    # In production the assets have their own origin, where no page is rewritten.
+    # This one is loaded into a frame, which accepts HTML like a document.
+    player:
+      rule: "PathPrefix(`/emulator/`)"
+      priority: 5
+      service: client
+      entryPoints: [web]
     client:
       rule: "PathPrefix(`/`)"
       priority: 1

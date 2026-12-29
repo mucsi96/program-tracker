@@ -17,9 +17,19 @@ export async function fetchApi<T>(
   path: string,
   init?: RequestInit
 ): Promise<T> {
+  const response = await request(path, init)
+  return response.status === 204 ? (undefined as T) : response.json()
+}
+
+/** Gets a file from the API. It fails as `fetchApi` does. */
+export async function fetchFile(path: string): Promise<ArrayBuffer> {
+  return (await request(path)).arrayBuffer()
+}
+
+async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(path, init)
   if (!response.ok) {
     throw new ApiError(init?.method ?? "GET", path, response.status)
   }
-  return response.status === 204 ? (undefined as T) : response.json()
+  return response
 }

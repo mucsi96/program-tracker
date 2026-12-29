@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { ApiError } from "@/lib/api"
 import { languageNames, useProgram, type ProgramVersion } from "./api"
 import { Listing } from "./Listing"
-import { Screenshot } from "./Screenshot"
+import { Screen } from "./Screen"
 import { submissionDay } from "./submissionDay"
 
 /** A program at one of its versions, the latest unless `versionNumber` is given. */
@@ -82,13 +82,13 @@ export function ProgramPage({
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
-          {/* Keyed, so another version's screen never stays while this one loads. */}
-          <Screenshot
+          {/* Keyed, so another version's screen never stays while this one loads,
+              and a running program stops. */}
+          <Screen
             key={version.number}
             programId={id}
             programName={name}
             version={version}
-            className="max-w-sm rounded-xl ring-1 ring-border"
           />
           <Versions
             programId={id}

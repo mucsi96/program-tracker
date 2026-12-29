@@ -33,10 +33,10 @@ server/src/
   devices/       mod.rs (token routes, DeviceTokenHolder extractor), store.rs
   programs/      mod.rs (read routes), submission.rs (device route, validation), store.rs
 client/src/
-  programs/      ProgramsPage.tsx, ProgramPage.tsx, Listing.tsx, api.ts, submissionDay.ts, sinclairBasic.ts
+  programs/      ProgramsPage.tsx, ProgramPage.tsx, Screen.tsx, Listing.tsx, api.ts, submissionDay.ts, sinclairBasic.ts
   emulator/      Emulator.tsx (the iframe and its messages)
   settings/      SettingsPage.tsx, DevicesSection.tsx, api.ts
-client/public/emulator/   player.html (ours); JSSpeccy is added next to it by the build
+client/public/emulator/3.2-1/   player.html (ours); JSSpeccy is added next to it by the build
 test/
   device.ts      submitProgram()
 ```
@@ -116,7 +116,9 @@ The player posts `ready` on load and answers a tape with `started` or `failed`. 
 frame's origin and accepts messages only from that frame's window; the player accepts them only from its
 parent. The app treats no `ready` within 10 seconds as a failure. The frame's address is resolved against
 `import.meta.url`, which is the asset origin in production and the pod in tests. The frame has
-`allow="autoplay; fullscreen"` and gets focus on start. Stop removes the frame, and with it worker and sound.
+`allow="autoplay"` and gets focus on start. JSSpeccy's own menu and toolbar are off, so the screen fills the
+frame like the screenshot it replaces. The player lets Tab through, which JSSpeccy would swallow like every
+other key, so the keyboard can leave the emulator. Stop removes the frame, and with it worker and sound.
 
 `client/scripts/fetch-emulator.mjs` runs before `vite build`. It downloads `jsspeccy-3.2.zip` from the
 GitHub release, checks its SHA-256

@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  Runs a tape in JSSpeccy 3, embedded by src/emulator/Emulator.tsx. It is a page
+  of its own because JSSpeccy starts a worker from its script's address, which
+  has to be the page's origin, and in production scripts come from another
+  origin than the app.
+
+  It posts "ready" to the app, which answers with the tape's bytes.
+
+  Rename this folder with every change (see scripts/fetch-emulator.mjs).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ZX Spectrum</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: black;
+      }
+      /* JSSpeccy sets fixed sizes; the screen fills the frame instead. */
+      #emulator,
+      #emulator > div,
+      #emulator canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #emulator canvas {
+        image-rendering: pixelated;
+      }
+      /* JSSpeccy's own start button would flash up, although it starts by itself. */
+      #emulator button {
+        display: none;
+      }
+    </style>
+    <script src="jsspeccy/jsspeccy.js"></script>
+  </head>
+  <body>
+    <div id="emulator"></div>
+    <script>
+      function run(tape) {
+        const container = document.getElementById("emulator")
+        // JSSpeccy tells the format from the end of the address.
+        const url = `${URL.createObjectURL(new Blob([tape]))}#program.tap`
+        JSSpeccy(container, {
+          // The 48K loader stops with an error for names longer than 7
+          // characters. "usr0" gets to 48K BASIC without it.
+          machine: 128,
+          tapeAutoLoadMode: "usr0",
+          autoLoadTapes: true,
+          autoStart: true,
+          openUrl: url,
+          sandbox: true,
+          uiEnabled: false,
+        })
+        const canvas = container.querySelector("canvas")
+        canvas.setAttribute("role", "img")
+        canvas.setAttribute("aria-label", "Spectrum screen")
+        // It takes the keyboard, so screen readers have to pass the keys on.
+        canvas.parentElement.setAttribute("role", "application")
+        canvas.parentElement.setAttribute("aria-label", "ZX Spectrum")
+      }
+
+      // JSSpeccy swallows every key. The Spectrum has no Tab, and without it
+      // the keyboard could not leave the emulator.
+      window.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Tab") event.stopPropagation()
+        },
+        { capture: true }
+      )
+
+      window.addEventListener("message", function onMessage({ source, data }) {
+        if (source !== window.parent || !(data instanceof ArrayBuffer)) return
+        window.removeEventListener("message", onMessage)
+        run(data)
+      })
+      // Says nothing secret, so any page may hear it.
+      window.parent.postMessage("ready", "*")
+    </script>
+  </body>
+</html>

@@ -39,3 +39,6 @@
 # Client
 /client/node_modules/
 /client/dist/
+# JSSpeccy, downloaded by client/scripts/fetch-emulator.mjs
+/client/public/emulator/*/jsspeccy/
+/client/public/emulator/*/COPYING

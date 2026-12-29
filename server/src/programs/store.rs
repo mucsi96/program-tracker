@@ -48,6 +48,7 @@ pub struct Version {
     #[serde(with = "time::serde::rfc3339")]
     submitted_at: OffsetDateTime,
     has_screenshot: bool,
+    has_tape: bool,
 }
 
 /// The most recently submitted program first.
@@ -97,6 +98,7 @@ pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<
             program_versions::listing,
             program_versions::submitted_at,
             program_versions::screenshot.is_not_null(),
+            program_versions::tape.is_not_null(),
         ))
         .load(conn)
         .await?;
@@ -118,6 +120,22 @@ pub async fn screenshot(
         .filter(program_versions::program_id.eq(program_id))
         .filter(program_versions::number.eq(number))
         .select(program_versions::screenshot)
+        .first(conn)
+        .await
+        .optional()
+        .map(Option::flatten)
+}
+
+/// The version's TAP file, or `None` when it has none or there is no such version.
+pub async fn tape(
+    conn: &mut AsyncPgConnection,
+    program_id: Uuid,
+    number: i32,
+) -> QueryResult<Option<Vec<u8>>> {
+    program_versions::table
+        .filter(program_versions::program_id.eq(program_id))
+        .filter(program_versions::number.eq(number))
+        .select(program_versions::tape)
         .first(conn)
         .await
         .optional()
