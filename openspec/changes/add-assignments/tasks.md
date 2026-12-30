@@ -39,7 +39,7 @@ messages and keep the old names.
 
 - [x] 7.1 On the Pi, install `cups` and `weasyprint`, set up the Wi-Fi printer as default with `lpadmin -m everywhere`, and document it in the README without its real address; verify that a test page prints, and record in the pull request how long WeasyPrint takes for a worksheet and the boot time before and after
 - [x] 7.2 In `spectrum-launcher`, turn a message into the A4 page and print it with D as in design.md; test-first with unit tests for the HTML of a worksheet's elements, escaped HTML and left-out pictures, and with stand-ins for `weasyprint` and `lp` for "Pressed twice" and "No printer is set up"
-- [ ] 7.3 Install it on the Pi and verify with a real worksheet "Print", "Printer is off" and "No printer is set up"; record the result in the pull request
+- [x] 7.3 Install it on the Pi and verify with a real worksheet "Print", "Printer is off" and "No printer is set up"; record the result in the pull request
 
 ## Workflow follow-up
 
