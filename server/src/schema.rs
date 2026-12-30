@@ -2,21 +2,21 @@
 
 pub mod program_tracker {
     diesel::table! {
-        program_tracker.assignments (id) {
-            id -> Uuid,
-            title -> Text,
-            text -> Text,
-            sent_at -> Timestamptz,
-        }
-    }
-
-    diesel::table! {
         program_tracker.device_tokens (id) {
             id -> Uuid,
             name -> Text,
             token_hash -> Bytea,
             created_at -> Timestamptz,
             last_used_at -> Nullable<Timestamptz>,
+        }
+    }
+
+    diesel::table! {
+        program_tracker.messages (id) {
+            id -> Uuid,
+            title -> Text,
+            text -> Text,
+            sent_at -> Timestamptz,
         }
     }
 
@@ -45,8 +45,8 @@ pub mod program_tracker {
     diesel::joinable!(program_versions -> programs (program_id));
 
     diesel::allow_tables_to_appear_in_same_query!(
-        assignments,
         device_tokens,
+        messages,
         program_versions,
         programs,
     );

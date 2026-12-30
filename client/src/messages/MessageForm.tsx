@@ -11,11 +11,11 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { ApiError } from "@/lib/api"
-import type { AssignmentContent } from "./api"
+import type { MessageContent } from "./api"
 import { Markdown } from "./Markdown"
 
 /** Title and text with a preview. What was written stays when storing it fails. */
-export function AssignmentForm({
+export function MessageForm({
   heading,
   action,
   initial = { title: "", text: "" },
@@ -26,12 +26,12 @@ export function AssignmentForm({
   heading: string
   /** The button's text, such as "Send". */
   action: string
-  initial?: AssignmentContent
+  initial?: MessageContent
   isPending: boolean
   /** Why the last attempt failed. */
   error: Error | null
   /** Called only when both are filled in. */
-  onSubmit: (content: AssignmentContent) => void
+  onSubmit: (content: MessageContent) => void
 }) {
   const [title, setTitle] = useState(initial.title)
   const [text, setText] = useState(initial.text)
@@ -135,9 +135,7 @@ export function AssignmentForm({
       </div>
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>
-            Could not {action.toLowerCase()} the assignment
-          </AlertTitle>
+          <AlertTitle>Could not {action.toLowerCase()} the message</AlertTitle>
           <AlertDescription>
             {error instanceof ApiError && error.reason
               ? `${error.reason}.`

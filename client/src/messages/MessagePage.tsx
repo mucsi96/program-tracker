@@ -16,13 +16,13 @@ import { Spinner } from "@/components/ui/spinner"
 import { navigate } from "@/lib/location"
 import { submissionDay } from "@/lib/submissionDay"
 import { cn } from "@/lib/utils"
-import { useDeleteAssignment, type AssignmentSummary } from "./api"
-import { LoadedAssignment } from "./LoadedAssignment"
+import { useDeleteMessage, type MessageSummary } from "./api"
+import { LoadedMessage } from "./LoadedMessage"
 import { Markdown } from "./Markdown"
 
-export function AssignmentPage({ id }: { id: string }) {
+export function MessagePage({ id }: { id: string }) {
   return (
-    <LoadedAssignment id={id}>
+    <LoadedMessage id={id}>
       {({ title, text, sentAt }, loadedAt) => (
         <div className="flex max-w-3xl flex-col gap-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -41,7 +41,7 @@ export function AssignmentPage({ id }: { id: string }) {
             </div>
             <div className="flex gap-3">
               <AppLink
-                href={`/assignments/${id}/edit`}
+                href={`/inbox/${id}/edit`}
                 className={cn(buttonVariants({ variant: "outline" }))}
               >
                 Edit
@@ -52,12 +52,12 @@ export function AssignmentPage({ id }: { id: string }) {
           <Markdown text={text} />
         </div>
       )}
-    </LoadedAssignment>
+    </LoadedMessage>
   )
 }
 
-function DeleteButton({ id, title }: Pick<AssignmentSummary, "id" | "title">) {
-  const deletion = useDeleteAssignment(id)
+function DeleteButton({ id, title }: Pick<MessageSummary, "id" | "title">) {
+  const deletion = useDeleteMessage(id)
 
   return (
     <AlertDialog
@@ -80,7 +80,7 @@ function DeleteButton({ id, title }: Pick<AssignmentSummary, "id" | "title">) {
         </AlertDialogHeader>
         {deletion.isError && (
           <Alert variant="destructive">
-            <AlertTitle>Could not delete the assignment</AlertTitle>
+            <AlertTitle>Could not delete the message</AlertTitle>
             <AlertDescription>Try again.</AlertDescription>
           </Alert>
         )}
@@ -92,12 +92,12 @@ function DeleteButton({ id, title }: Pick<AssignmentSummary, "id" | "title">) {
             focusableWhenDisabled
             onClick={() =>
               deletion.mutate(undefined, {
-                onSuccess: () => navigate("/assignments"),
+                onSuccess: () => navigate("/inbox"),
               })
             }
           >
             {deletion.isPending && <Spinner />}
-            Delete assignment
+            Delete message
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

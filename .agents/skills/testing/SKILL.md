@@ -68,7 +68,7 @@ test/
   auth.ts                # real access token from the mock OIDC provider, signIn()/signOut()
   app.ts                 # tableData()
   pod.ts                 # the pod's addresses from .pod.env (`pod.baseUrl`, `pod.dbPort`, ...), pausing a container
-  device.ts              # submitProgram(), listDevicePrograms(), markFavorite(), listDeviceAssignments(): the requests a device sends
+  device.ts              # submitProgram(), listDevicePrograms(), markFavorite(), listDeviceMessages(): the requests a device sends
   tests/<feature>.ui.test.ts   # one file per feature or page
   tests/<feature>.api.test.ts  # only what no UI can reach (see "API tests")
   test-pod.yaml  traefik.yaml  traefik-routes.yaml
