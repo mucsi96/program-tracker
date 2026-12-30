@@ -5,7 +5,7 @@ Start only after `store-programs-in-program-tracker` is finished. Testing follow
 
 ## 1. Role and device route (p07 PR)
 
-- [ ] 1.1 In `p07`, add the role `manageAssignments` to `setup_program_tracker_api` and `GET /api/device/assignments` to `excluded_routes`; verify `terraform plan` shows only these, apply it after the owner approves, and verify that a new sign-in carries the role
+- [x] 1.1 In `p07`, add the role `manageAssignments` to `setup_program_tracker_api` and `GET /api/device/assignments` to `excluded_routes`; verify `terraform plan` shows only these, apply it after the owner approves, and verify that a new sign-in carries the role
 
 ## 2. Write assignments in the web app
 
