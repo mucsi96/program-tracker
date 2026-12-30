@@ -17,6 +17,7 @@ pub mod program_tracker {
             title -> Text,
             text -> Text,
             sent_at -> Timestamptz,
+            read -> Bool,
         }
     }
 

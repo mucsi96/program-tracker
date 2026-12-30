@@ -49,6 +49,11 @@ export async function listDeviceMessages(token: string | null) {
   return send(token, "GET", "/api/device/messages");
 }
 
+/** Marks a message as read, with the given bearer token, or without one for `null`. */
+export async function markMessageRead(token: string | null, id: string) {
+  return send(token, "PUT", "/api/device/messages/read", { id });
+}
+
 async function send(token: string | null, method: string, path: string, content?: unknown) {
   const body = content === undefined ? undefined : Buffer.from(JSON.stringify(content));
   // Not `fetch`, which adds `Sec-Fetch-Mode`.

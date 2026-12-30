@@ -31,6 +31,17 @@ pub struct Message {
     text: String,
 }
 
+/// A message as a device sees it.
+#[derive(Queryable, Selectable, Serialize)]
+#[diesel(table_name = messages, check_for_backend(diesel::pg::Pg))]
+pub struct DeviceMessage {
+    #[serde(flatten)]
+    #[diesel(embed)]
+    message: Message,
+    /// Whether the child has opened it.
+    read: bool,
+}
+
 /// Newest first.
 pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<MessageSummary>> {
     messages::table
@@ -41,9 +52,9 @@ pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<MessageSummar
 }
 
 /// Newest first.
-pub async fn list_with_texts(conn: &mut AsyncPgConnection) -> QueryResult<Vec<Message>> {
+pub async fn list_for_device(conn: &mut AsyncPgConnection) -> QueryResult<Vec<DeviceMessage>> {
     messages::table
-        .select(Message::as_select())
+        .select(DeviceMessage::as_select())
         .order((messages::sent_at.desc(), messages::id))
         .load(conn)
         .await
@@ -72,7 +83,8 @@ pub async fn insert(
         .await
 }
 
-/// The message as changed, or `None` when none has this ID.
+/// The message as changed, or `None` when none has this ID. One that was read
+/// stays read.
 pub async fn update(
     conn: &mut AsyncPgConnection,
     id: Uuid,
@@ -87,6 +99,14 @@ pub async fn update(
         .get_result(conn)
         .await
         .optional()
+}
+
+pub async fn mark_read(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<()> {
+    diesel::update(messages::table.find(id))
+        .set(messages::read.eq(true))
+        .execute(conn)
+        .await?;
+    Ok(())
 }
 
 pub async fn delete(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<()> {

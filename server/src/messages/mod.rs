@@ -1,10 +1,11 @@
-//! The messages the owner writes for the child, in Markdown. Devices read them.
+//! The messages the owner writes for the child, in Markdown. Devices read
+//! them and mark which the child has read.
 
 mod store;
 
 use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
-use axum::routing::get;
+use axum::routing::{get, put};
 use axum::{Json, Router};
 use serde::Deserialize;
 use uuid::Uuid;
@@ -16,21 +17,25 @@ use crate::devices::DeviceTokenHolder;
 use crate::error::AppError;
 use crate::extract::{self, Path};
 
-use store::{Message, MessageSummary};
+use store::{DeviceMessage, Message, MessageSummary};
 
 const KB: usize = 1024;
 /// Fits the longest text even when JSON escapes many of its characters.
 const MAX_BODY: usize = 512 * KB;
 
-/// The route for devices, below `/api`. It is outside the gateway's session and
-/// exempt from the CSRF layer.
-pub const DEVICE_PATH: &str = "/device/messages";
+/// The routes for devices, below `/api`. They are outside the gateway's session
+/// and exempt from the CSRF layer. The gateway and that layer match exact paths,
+/// so the ID of the message to mark is in the body.
+pub const DEVICE_PATHS: [&str; 2] = [LIST_PATH, READ_PATH];
+const LIST_PATH: &str = "/device/messages";
+const READ_PATH: &str = "/device/messages/read";
 
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/messages", get(list).post(send))
         .route("/messages/{id}", get(find).put(change).delete(delete))
-        .route(DEVICE_PATH, get(list_for_device))
+        .route(LIST_PATH, get(list_for_device))
+        .route(READ_PATH, put(mark_read))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
@@ -94,8 +99,23 @@ async fn list(
 async fn list_for_device(
     _: DeviceTokenHolder,
     DbConn(mut conn): DbConn,
-) -> Result<Json<Vec<Message>>, AppError> {
-    Ok(Json(store::list_with_texts(&mut conn).await?))
+) -> Result<Json<Vec<DeviceMessage>>, AppError> {
+    Ok(Json(store::list_for_device(&mut conn).await?))
+}
+
+#[derive(Deserialize)]
+struct ReadMessage {
+    id: Uuid,
+}
+
+/// Succeeds for an unknown ID too: the owner has deleted that message.
+async fn mark_read(
+    _: DeviceTokenHolder,
+    DbConn(mut conn): DbConn,
+    extract::Json(ReadMessage { id }): extract::Json<ReadMessage>,
+) -> Result<StatusCode, AppError> {
+    store::mark_read(&mut conn, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn find(
