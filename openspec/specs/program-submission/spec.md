@@ -11,12 +11,14 @@ program or a new version, what is refused, and how the Spectrum sends it and kee
 
 A device SHALL be able to submit a program with its name, language and listing, and optionally a
 screenshot (PNG) and a tape (TAP). The submission time SHALL be the time the server receives it, because
-the Raspberry Pi has no clock of its own while offline.
+the Raspberry Pi has no clock of its own while offline. Submitting SHALL NOT change whether a program is a
+favorite.
 
 #### Scenario: First submission
 
 - **WHEN** a device submits "ratespiel" for the first time
-- **THEN** the web app lists "ratespiel" as submitted today with 1 version
+- **THEN** the device's programs include "ratespiel" with this listing, and it is no favorite
+- **AND** once it is marked as favorite, the web app lists it as submitted today with 1 version
 
 #### Scenario: Listing only
 
@@ -70,43 +72,17 @@ is over 200 KB, or a tape over 64 KB. A refused submission SHALL change nothing.
 - **THEN** the submission is refused with a message naming the screenshot
 - **AND** no program is added
 
-### Requirement: The Spectrum sends with one key
-
-In the Spectrum's program menu, pressing S SHALL send the selected program with its listing, a tape that
-starts by itself, and its screenshot when there is one. Without a connection the program SHALL be kept and
-sent with the next send or the next start of the menu. The menu SHALL stay usable while sending and SHALL
-say what happened in one short German sentence.
-
-#### Scenario: Sent
-
-- **WHEN** he selects "ratespiel" and presses S
-- **THEN** the menu says "ratespiel wurde gesendet!"
-
-#### Scenario: No connection
-
-- **GIVEN** the Pi is offline
-- **WHEN** he sends "ratespiel" and starts the menu again once it is online
-- **THEN** "ratespiel" is listed in Program Tracker without him doing anything more
-
-#### Scenario: Token no longer valid
-
-- **GIVEN** the device's token was revoked
-- **WHEN** he sends a program
-- **THEN** the menu says in German that the Spectrum is not connected to Program Tracker and to ask a grown-up
-- **AND** the program is kept and goes out once a valid token is configured
-
 ### Requirement: The Spectrum keeps the screen of a run as the screenshot
 
 A program's screenshot SHALL be the screen when it last stopped, or when Fuse was closed while it was still
 running. Listing or editing afterwards SHALL NOT change it. A program SHALL get the screenshot only if the
-code that ran is exactly the code saved under its name, whether it was saved before or after the run. Saving
-changed code without running it SHALL remove the program's earlier screenshot. Sending SHALL stay a separate
-step, with S.
+code that ran is exactly the code saved under its name, whether it was saved before or after the run. A version
+whose code has not run SHALL have no screenshot.
 
 #### Scenario: Run, then close
 
-- **GIVEN** he opened "zaehlen" and it printed 1 to 10
-- **WHEN** he closes Fuse and sends "zaehlen"
+- **GIVEN** he opened the favorite "zaehlen" and it printed 1 to 10
+- **WHEN** he closes Fuse
 - **THEN** its screenshot in Program Tracker shows 1 to 10
 
 #### Scenario: New program saved under a name
@@ -115,11 +91,17 @@ step, with S.
 - **WHEN** he closes Fuse
 - **THEN** the screen of that run belongs to "summe"
 
+#### Scenario: Run first, then saved
+
+- **GIVEN** he started with an empty Spectrum and ran a program
+- **WHEN** he saves it as "summe" without changing it
+- **THEN** the screen of that run belongs to "summe"
+
 #### Scenario: Back to the listing
 
 - **GIVEN** he opened "zaehlen", it printed 1 to 10, and he then listed it
-- **WHEN** he closes Fuse and sends "zaehlen"
-- **THEN** its screenshot in Program Tracker shows 1 to 10, not the listing
+- **WHEN** he closes Fuse
+- **THEN** its screenshot shows 1 to 10, not the listing
 
 #### Scenario: Stopped with BREAK
 
@@ -140,9 +122,10 @@ step, with S.
 
 #### Scenario: Changed and saved without running
 
-- **GIVEN** "zaehlen" has a screenshot
+- **GIVEN** the latest version of "zaehlen" has a screenshot
 - **WHEN** he changes it, saves it without running it and closes Fuse
-- **THEN** "zaehlen" has no screenshot until its new code runs
+- **THEN** the new version has no screenshot until its code runs
+- **AND** the version before keeps its own
 
 #### Scenario: Nothing ran
 

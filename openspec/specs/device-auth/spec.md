@@ -54,7 +54,7 @@ with it SHALL be kept.
 
 ### Requirement: Device tokens and sign-ins are not interchangeable
 
-The submission endpoint SHALL be reachable without the web sign-in and SHALL accept only a device token as
+The endpoints for devices SHALL be reachable without the web sign-in and SHALL accept only a device token as
 bearer token. Missing, malformed, unknown and revoked tokens SHALL get the same answer. Every other
 endpoint SHALL refuse device tokens.
 
@@ -65,10 +65,20 @@ endpoint SHALL refuse device tokens.
 
 #### Scenario: Device token cannot read programs
 
-- **WHEN** the program list is requested with only a device token
+- **WHEN** the owner's program list is requested with only a device token
 - **THEN** the request is refused as unauthorized
 
 #### Scenario: Sign-in cannot submit
 
 - **WHEN** a program is submitted with the owner's access token
 - **THEN** the submission is refused as unauthorized
+
+#### Scenario: Device reads its own list
+
+- **WHEN** the device's program list is requested with a device token
+- **THEN** it contains every program, favorite or not
+
+#### Scenario: Sign-in cannot read the device's list
+
+- **WHEN** the device's program list is requested with the owner's access token
+- **THEN** the request is refused as unauthorized

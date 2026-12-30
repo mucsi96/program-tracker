@@ -9,21 +9,28 @@ highlighted listing and screenshot, when it was submitted, and its earlier versi
 
 ### Requirement: List of programs
 
-The web app SHALL open on the list of programs, most recently submitted first. Each entry SHALL show the
-name, the language, the submission day and screenshot of the latest version, and the number of versions,
-and SHALL lead to the program's page. The list SHALL work on a phone.
+The web app SHALL open on the list of the programs marked as favorite, most recently submitted first. Each entry
+SHALL show the name, the language, the submission day and screenshot of the latest version, and the number of
+versions, and SHALL lead to the program's page. The list SHALL work on a phone.
 
 #### Scenario: Newest first
 
-- **GIVEN** "summe" was last submitted 6 days ago and "ratespiel" today
+- **GIVEN** the favorite "summe" was last submitted 6 days ago and the favorite "ratespiel" today
 - **WHEN** the owner opens the web app
 - **THEN** "ratespiel" is listed before "summe"
 
+#### Scenario: Only favorites
+
+- **GIVEN** "ratespiel" is a favorite and "test" is not
+- **WHEN** the owner opens the web app
+- **THEN** only "ratespiel" is listed
+
 #### Scenario: No programs yet
 
-- **GIVEN** nothing has been submitted
+- **GIVEN** no program is a favorite
 - **WHEN** the owner opens the web app
-- **THEN** it says there are no programs yet and links to Settings > Devices
+- **THEN** it says there are no programs yet, that they appear once they are marked as favorite on the Spectrum, and
+  links to Settings > Devices
 
 #### Scenario: Program without a screenshot
 
