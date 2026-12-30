@@ -1,4 +1,4 @@
-//! The assignments the owner writes for the child, in Markdown.
+//! The assignments the owner writes for the child, in Markdown. Devices read them.
 
 mod store;
 
@@ -12,6 +12,7 @@ use uuid::Uuid;
 use crate::AppState;
 use crate::auth::ManageAssignments;
 use crate::db::DbConn;
+use crate::devices::DeviceTokenHolder;
 use crate::error::AppError;
 use crate::extract::{self, Path};
 
@@ -21,10 +22,15 @@ const KB: usize = 1024;
 /// Fits the longest text even when JSON escapes many of its characters.
 const MAX_BODY: usize = 512 * KB;
 
+/// The route for devices, below `/api`. It is outside the gateway's session and
+/// exempt from the CSRF layer.
+pub const DEVICE_PATH: &str = "/device/assignments";
+
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/assignments", get(list).post(send))
         .route("/assignments/{id}", get(find).put(change).delete(delete))
+        .route(DEVICE_PATH, get(list_for_device))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
@@ -82,6 +88,14 @@ async fn list(
     DbConn(mut conn): DbConn,
 ) -> Result<Json<Vec<AssignmentSummary>>, AppError> {
     Ok(Json(store::list(&mut conn).await?))
+}
+
+/// All at once with their texts, so a device needs no second request to show one.
+async fn list_for_device(
+    _: DeviceTokenHolder,
+    DbConn(mut conn): DbConn,
+) -> Result<Json<Vec<Assignment>>, AppError> {
+    Ok(Json(store::list_with_texts(&mut conn).await?))
 }
 
 async fn find(
