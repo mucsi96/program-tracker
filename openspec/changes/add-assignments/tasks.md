@@ -21,7 +21,7 @@ messages and keep the old names.
 
 ## 4. Use only the arrow keys
 
-- [ ] 4.1 In `spectrum-launcher`, switch between list and text with Left and Right, and select or scroll with Up and Down as in design.md, with a highlighted border and matching key help; remove Page Up and Page Down; test-first with unit tests for "Switch between list and text", "Long message" (to both ends) and the key help; update the README; install it on the Pi and verify both scenarios with its keyboard
+- [x] 4.1 In `spectrum-launcher`, switch between list and text with Left and Right, and select or scroll with Up and Down as in design.md, with a highlighted border and matching key help; remove Page Up and Page Down; test-first with unit tests for "Switch between list and text", "Long message" (to both ends) and the key help; update the README; install it on the Pi and verify both scenarios with its keyboard
 
 ## 5. From assignments to an inbox
 
