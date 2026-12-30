@@ -36,10 +36,10 @@ be recognizable by its shape, not only by color, and SHALL follow a change at on
 
 ### Requirement: The key help matches the selected program
 
-The key help SHALL offer to mark a program that is no favorite, and to remove the mark from one that is.
+The key help SHALL offer to share a program that is no favorite, and to stop sharing one that is.
 
 #### Scenario: Selected favorite
 
 - **GIVEN** "ratespiel" is a favorite
 - **WHEN** he selects it
-- **THEN** the key help says that F removes the mark
+- **THEN** the key help says "T: nicht mehr teilen"
