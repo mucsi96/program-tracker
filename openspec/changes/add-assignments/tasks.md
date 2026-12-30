@@ -14,7 +14,7 @@ Start only after `store-programs-in-program-tracker` is finished. Testing follow
 
 ## 3. Read them on the Spectrum
 
-- [ ] 3.1 Add `GET /api/device/assignments` with its CSRF exemption; test-first with `api` tests for the order and texts, a missing token and the owner's access token
+- [x] 3.1 Add `GET /api/device/assignments` with its CSRF exemption; test-first with `api` tests for the order and texts, a missing token and the owner's access token
 - [ ] 3.2 In `spectrum-launcher`, add the function that turns Markdown into styled lines; it is a complex utility: test it first with table-driven unit tests for every element of the worksheets, nested lists, tables, wrapping of long lines, spaces in code, HTML and pictures (ships with 3.3)
 - [ ] 3.3 Add "Aufgaben" to the menu with list, text, scrolling and the messages for nothing to do and no connection; unit test scrolling to both ends; describe it in the README; install it on the Pi and verify "Read" and "Long assignment" on the screen with a worksheet from `spectrum-basic-challenges`
 
