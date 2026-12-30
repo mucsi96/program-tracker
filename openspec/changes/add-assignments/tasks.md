@@ -10,7 +10,7 @@ Start only after `store-programs-in-program-tracker` is finished. Testing follow
 ## 2. Write assignments in the web app
 
 - [x] 2.1 Add the `assignments` table, `GET` and `POST /api/assignments`, `GET /api/assignments/{id}`, and the pages for the list, a new assignment with preview, and reading one, with the navigation in the header; add the role to `test/mock-oidc.json` and the `auth` skill, and `createAssignment()` to `test/db.ts`; test-first with `ui` tests for "Send", "Preview", "Title or text is missing", "Newest first", "No assignments yet", "Unknown assignment" and "Picture address", and `api` tests for "Role is missing" and "Too long"
-- [ ] 2.2 Add `PUT` and `DELETE /api/assignments/{id}` with edit and delete in the web app; test-first with `ui` tests for "Correct a mistake" and "Delete" as seen in the web app
+- [x] 2.2 Add `PUT` and `DELETE /api/assignments/{id}` with edit and delete in the web app; test-first with `ui` tests for "Correct a mistake" and "Delete" as seen in the web app
 
 ## 3. Read them on the Spectrum
 

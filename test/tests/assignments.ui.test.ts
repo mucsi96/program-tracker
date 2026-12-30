@@ -8,6 +8,7 @@ const assignments = (page: Page) => page.getByRole("list", { name: "Assignments"
 const titleField = (page: Page) => page.getByRole("textbox", { name: "Title" });
 const textField = (page: Page) => page.getByRole("textbox", { name: "Text" });
 const sendButton = (page: Page) => page.getByRole("button", { name: "Send" });
+const saveButton = (page: Page) => page.getByRole("button", { name: "Save" });
 const preview = (page: Page) => page.getByRole("region", { name: "Preview" });
 
 /** A heading, a list, a table and a program, as the worksheets have them. */
@@ -201,6 +202,103 @@ test.describe("read", () => {
   });
 });
 
+test.describe("change", () => {
+  test("Correct a mistake", async ({ page }) => {
+    await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
+    await createAssignment({ title: "Zahlen raten", text: "Rate eine Zal.", sentAt: "2026-12-26T09:00:00+01:00" });
+    await createAssignment({ title: "Summe", text: "Rechne.", sentAt: "2026-12-21T10:00:00+01:00" });
+    await page.goto("/assignments");
+    await page.getByRole("link", { name: "Zahlen raten" }).click();
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page).toHaveURL(/\/assignments\/[\w-]{36}\/edit$/);
+    await expect(titleField(page)).toHaveValue("Zahlen raten");
+    await expect(textField(page)).toHaveValue("Rate eine Zal.");
+
+    await textField(page).fill("Rate eine **Zahl**.");
+    await expect(preview(page).getByRole("strong")).toHaveText("Zahl");
+    await saveButton(page).click();
+
+    await expect(page).toHaveURL(/\/assignments\/[\w-]{36}$/);
+    await expect(page.getByRole("main")).toContainText("Rate eine Zahl.");
+    await expect(page.getByRole("main")).toContainText("Sent yesterday");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Assignments" }).click();
+    await expect
+      .poll(() => textLines(assignments(page)))
+      .toEqual([
+        ["Zahlen raten", "yesterday"],
+        ["Summe", "6 days ago"],
+      ]);
+    expect(await getAssignments()).toEqual([
+      { title: "Summe", text: "Rechne." },
+      { title: "Zahlen raten", text: "Rate eine **Zahl**." },
+    ]);
+  });
+
+  test("says why it cannot be saved and keeps what was written", async ({ page, context }) => {
+    const { id } = await createAssignment({ title: "Summe", text: "Rechne." });
+    const title = "Zahlen raten ".repeat(8).trim();
+    await page.goto(`/assignments/${id}/edit`);
+    await titleField(page).fill(title);
+
+    await saveButton(page).click();
+
+    await expect(page.getByRole("alert")).toContainText("Could not save the assignment");
+    await expect(page.getByRole("alert")).toContainText("The title is over 100 characters");
+    await expect(titleField(page)).toHaveValue(title);
+
+    await titleField(page).fill("Zahlen raten");
+    await signOut(context);
+    await saveButton(page).click();
+
+    await expect(page.getByRole("alert")).toContainText("Try again.");
+    await expect(titleField(page)).toHaveValue("Zahlen raten");
+    expect(await getAssignments()).toEqual([{ title: "Summe", text: "Rechne." }]);
+  });
+
+  test("Unknown assignment", async ({ page }) => {
+    await page.goto("/assignments/00000000-0000-4000-8000-000000000000/edit");
+
+    await expect(page.getByRole("heading", { name: "Assignment not found" })).toBeVisible();
+  });
+});
+
+test.describe("delete", () => {
+  const confirmation = (page: Page) => page.getByRole("alertdialog", { name: "Delete Zahlen raten?" });
+
+  test("Delete", async ({ page }) => {
+    await createAssignment({ title: "Summe" });
+    const { id } = await createAssignment({ title: "Zahlen raten" });
+    await page.goto(`/assignments/${id}`);
+
+    await page.getByRole("button", { name: "Delete" }).click();
+    await confirmation(page).getByRole("button", { name: "Cancel" }).click();
+
+    await expect(confirmation(page)).toBeHidden();
+    expect((await getAssignments()).map(({ title }) => title)).toEqual(["Summe", "Zahlen raten"]);
+
+    await page.getByRole("button", { name: "Delete" }).click();
+    await confirmation(page).getByRole("button", { name: "Delete assignment" }).click();
+
+    await expect(page).toHaveURL("/assignments");
+    await expect(assignments(page).getByRole("link")).toHaveText(["Summe"]);
+    expect((await getAssignments()).map(({ title }) => title)).toEqual(["Summe"]);
+
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Assignment not found" })).toBeVisible();
+  });
+
+  test("says when deleting fails", async ({ page, context }) => {
+    const { id } = await createAssignment({ title: "Zahlen raten" });
+    await page.goto(`/assignments/${id}`);
+    await page.getByRole("button", { name: "Delete" }).click();
+    await signOut(context);
+
+    await confirmation(page).getByRole("button", { name: "Delete assignment" }).click();
+
+    await expect(confirmation(page).getByRole("alert")).toContainText("Could not delete the assignment");
+  });
+});
+
 test("the navigation marks where the owner is", async ({ page }) => {
   const { id } = await createAssignment({ title: "Summe" });
   const link = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
@@ -232,8 +330,12 @@ test.describe("on a phone", () => {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expectNoSidewaysScrolling(page);
 
-    await page.goto("/assignments/new");
-    await textField(page).fill(text);
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(
+      page.getByRole("alertdialog").getByRole("button", { name: "Delete assignment" }),
+    ).toBeInViewport({ ratio: 1 });
+
+    await page.goto(`/assignments/${id}/edit`);
     await expect(preview(page).getByRole("table")).toBeVisible();
     await expectNoSidewaysScrolling(page);
   });
