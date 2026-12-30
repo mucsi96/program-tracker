@@ -41,7 +41,7 @@ export function MessagePage({ id }: { id: string }) {
             </div>
             <div className="flex gap-3">
               <AppLink
-                href={`/inbox/${id}/edit`}
+                href={`/messages/${id}/edit`}
                 className={cn(buttonVariants({ variant: "outline" }))}
               >
                 Edit
@@ -92,7 +92,7 @@ function DeleteButton({ id, title }: Pick<MessageSummary, "id" | "title">) {
             focusableWhenDisabled
             onClick={() =>
               deletion.mutate(undefined, {
-                onSuccess: () => navigate("/inbox"),
+                onSuccess: () => navigate("/messages"),
               })
             }
           >

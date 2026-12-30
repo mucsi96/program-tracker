@@ -1,4 +1,4 @@
-import { InboxIcon } from "@hugeicons/core-free-icons"
+import { Mail01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { AppLink } from "@/components/app-link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -14,17 +14,17 @@ import { Spinner } from "@/components/ui/spinner"
 import { submissionDay } from "@/lib/submissionDay"
 import { useMessages } from "./api"
 
-export function InboxPage() {
+export function MessagesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1
-          id="inbox-title"
+          id="messages-title"
           className="font-heading text-2xl font-semibold text-strong-foreground"
         >
-          Inbox
+          Messages
         </h1>
-        <AppLink href="/inbox/new" className={buttonVariants()}>
+        <AppLink href="/messages/new" className={buttonVariants()}>
           New message
         </AppLink>
       </div>
@@ -58,11 +58,11 @@ function MessageList() {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={InboxIcon} strokeWidth={2} />
+            <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} />
           </EmptyMedia>
           <EmptyTitle>No messages yet</EmptyTitle>
           <EmptyDescription>
-            <AppLink href="/inbox/new">Write one</AppLink> to have it read on
+            <AppLink href="/messages/new">Write one</AppLink> to have it read on
             the Spectrum.
           </EmptyDescription>
         </EmptyHeader>
@@ -73,7 +73,7 @@ function MessageList() {
   // The days are as of the last load, which returning to the page repeats.
   const now = new Date(messages.dataUpdatedAt)
   return (
-    <ul aria-labelledby="inbox-title" className="flex flex-col gap-3">
+    <ul aria-labelledby="messages-title" className="flex flex-col gap-3">
       {messages.data.map(({ id, title, sentAt }) => (
         <li
           key={id}
@@ -81,7 +81,7 @@ function MessageList() {
         >
           {/* The link covers the whole row. */}
           <AppLink
-            href={`/inbox/${id}`}
+            href={`/messages/${id}`}
             className="text-base font-semibold wrap-anywhere text-strong-foreground outline-none after:absolute after:inset-0"
           >
             {title}

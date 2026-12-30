@@ -40,7 +40,7 @@ export function LoadedMessage({
         <EmptyHeader>
           <EmptyTitle>Message not found</EmptyTitle>
           <EmptyDescription>
-            <AppLink href="/inbox">Go to the inbox</AppLink>
+            <AppLink href="/messages">Go to the messages</AppLink>
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

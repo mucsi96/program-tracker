@@ -17,7 +17,7 @@ export function EditMessagePage({ id }: { id: string }) {
           error={change.error}
           onSubmit={(content) =>
             change.mutate(content, {
-              onSuccess: () => navigate(`/inbox/${id}`),
+              onSuccess: () => navigate(`/messages/${id}`),
             })
           }
         />

@@ -7,8 +7,8 @@ import {
 } from "@/components/ui/empty"
 import { usePathname } from "@/lib/location"
 import { EditMessagePage } from "@/messages/EditMessagePage"
-import { InboxPage } from "@/messages/InboxPage"
 import { MessagePage } from "@/messages/MessagePage"
+import { MessagesPage } from "@/messages/MessagesPage"
 import { NewMessagePage } from "@/messages/NewMessagePage"
 import { ProfileMenu } from "@/profile/ProfileMenu"
 import { ProgramPage } from "@/programs/ProgramPage"
@@ -41,7 +41,7 @@ export function App() {
 
 const sections = [
   { name: "Programs", href: "/", path: /^\/($|programs\/)/ },
-  { name: "Inbox", href: "/inbox", path: /^\/inbox($|\/)/ },
+  { name: "Messages", href: "/messages", path: /^\/messages($|\/)/ },
 ]
 
 /** Below the app's name on a phone, beside it from `sm` up. */
@@ -70,14 +70,14 @@ function Navigation({ pathname }: { pathname: string }) {
 
 /** `/programs/<id>`, or `/programs/<id>/versions/<number>` for one version. */
 const programPath = /^\/programs\/([^/]+)(?:\/versions\/(\d+))?$/
-/** `/inbox/<id>`, or `/inbox/<id>/edit` to change it. */
-const messagePath = /^\/inbox\/([^/]+)(\/edit)?$/
+/** `/messages/<id>`, or `/messages/<id>/edit` to change it. */
+const messagePath = /^\/messages\/([^/]+)(\/edit)?$/
 
 function Page({ pathname }: { pathname: string }) {
   if (pathname === "/") return <ProgramsPage />
   if (pathname === "/settings/devices") return <SettingsPage />
-  if (pathname === "/inbox") return <InboxPage />
-  if (pathname === "/inbox/new") return <NewMessagePage />
+  if (pathname === "/messages") return <MessagesPage />
+  if (pathname === "/messages/new") return <NewMessagePage />
 
   const message = messagePath.exec(pathname)
   if (message) {

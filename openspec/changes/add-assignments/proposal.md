@@ -5,12 +5,12 @@
 I want to send my son messages from Program Tracker, for example a small programming exercise, so that he finds them on his
 Spectrum, reads them there and later prints them himself. He has to notice when something new has arrived.
 
-Groups 1 to 3 built this for assignments only. Using it showed that a general inbox fits better, and that his keyboard
+Groups 1 to 3 built this for assignments only. Using it showed that general messages fit better, and that his keyboard
 has no Page Up and Page Down keys to scroll with.
 
 ## What Changes
 
-- The web app gets an inbox: write a message in Markdown with a preview, change it, delete it.
+- The web app gets messages: write a message in Markdown with a preview, change it, delete it.
 - The Spectrum's menu gets "Nachrichten", where he reads them on the screen, in German around my text. He uses only the arrow
   keys: left and right switch between list and text, up and down select or scroll.
 - The menu shows how many messages are unread and highlights them in color.
@@ -27,7 +27,7 @@ The change keeps the name `add-assignments`, because its branches and pull reque
 
 ### New Capabilities
 
-- `inbox`: writing messages in the web app, and noticing, reading and printing them on the Spectrum.
+- `messages`: writing messages in the web app, and noticing, reading and printing them on the Spectrum.
 
 ### Modified Capabilities
 

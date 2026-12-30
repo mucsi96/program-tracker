@@ -12,7 +12,7 @@ export function NewMessagePage() {
       isPending={send.isPending}
       error={send.error}
       onSubmit={(content) =>
-        send.mutate(content, { onSuccess: () => navigate("/inbox") })
+        send.mutate(content, { onSuccess: () => navigate("/messages") })
       }
     />
   )

@@ -4,7 +4,7 @@ import { signOut } from "../auth.ts";
 import { createMessage, getMessages } from "../db.ts";
 import { expect, test } from "../fixtures.ts";
 
-const messages = (page: Page) => page.getByRole("list", { name: "Inbox" }).getByRole("listitem");
+const messages = (page: Page) => page.getByRole("list", { name: "Messages" }).getByRole("listitem");
 const titleField = (page: Page) => page.getByRole("textbox", { name: "Title" });
 const textField = (page: Page) => page.getByRole("textbox", { name: "Text" });
 const sendButton = (page: Page) => page.getByRole("button", { name: "Send" });
@@ -32,21 +32,21 @@ Der Computer denkt sich **eine Zahl**.
 test.describe("write", () => {
   test("Send", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Inbox" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Messages" }).click();
     await page.getByRole("link", { name: "New message" }).click();
-    await expect(page).toHaveURL("/inbox/new");
+    await expect(page).toHaveURL("/messages/new");
 
     await titleField(page).fill("  Zahlen raten ");
     await textField(page).fill(worksheet);
     await sendButton(page).click();
 
-    await expect(page).toHaveURL("/inbox");
+    await expect(page).toHaveURL("/messages");
     await expect.poll(() => textLines(messages(page))).toEqual([["Zahlen raten", "today"]]);
     expect(await getMessages()).toEqual([{ title: "Zahlen raten", text: worksheet }]);
   });
 
   test("Preview", async ({ page }) => {
-    await page.goto("/inbox/new");
+    await page.goto("/messages/new");
     await expect(preview(page)).toContainText("Nothing to preview yet");
 
     await textField(page).fill(worksheet);
@@ -62,7 +62,7 @@ test.describe("write", () => {
   });
 
   test("Title or text is missing", async ({ page }) => {
-    await page.goto("/inbox/new");
+    await page.goto("/messages/new");
     await textField(page).fill("  \n");
 
     await sendButton(page).click();
@@ -76,13 +76,13 @@ test.describe("write", () => {
     await sendButton(page).click();
 
     await expect(textField(page)).toBeFocused();
-    await expect(page).toHaveURL("/inbox/new");
+    await expect(page).toHaveURL("/messages/new");
     expect(await getMessages()).toEqual([]);
   });
 
   test("Too long: says why and keeps what was written", async ({ page }) => {
     const title = "Zahlen raten ".repeat(8).trim();
-    await page.goto("/inbox/new");
+    await page.goto("/messages/new");
     await titleField(page).fill(title);
     await textField(page).fill("Los!");
 
@@ -94,7 +94,7 @@ test.describe("write", () => {
   });
 
   test("says when sending fails", async ({ page, context }) => {
-    await page.goto("/inbox/new");
+    await page.goto("/messages/new");
     await titleField(page).fill("Zahlen raten");
     await textField(page).fill("Los!");
     await signOut(context);
@@ -113,7 +113,7 @@ test.describe("list", () => {
     await createMessage({ title: "Zahlen raten", sentAt: "2026-12-27T09:00:00+01:00" });
     await createMessage({ title: "Summe", sentAt: "2026-12-21T10:00:00+01:00" });
 
-    await page.goto("/inbox");
+    await page.goto("/messages");
 
     await expect
       .poll(() => textLines(messages(page)))
@@ -124,7 +124,7 @@ test.describe("list", () => {
   });
 
   test("No messages yet", async ({ page }) => {
-    await page.goto("/inbox");
+    await page.goto("/messages");
 
     await expect(page.getByRole("heading", { name: "No messages yet" })).toBeVisible();
     await page.getByRole("link", { name: "Write one" }).click();
@@ -135,7 +135,7 @@ test.describe("list", () => {
   test("says when the messages cannot be loaded", async ({ page, context }) => {
     await signOut(context);
 
-    await page.goto("/inbox");
+    await page.goto("/messages");
 
     // Shown once the retries are used up, about seven seconds.
     await expect(page.getByRole("alert")).toContainText("Could not load the messages", { timeout: 15_000 });
@@ -146,11 +146,11 @@ test.describe("read", () => {
   test("shows the formatted text at its own address", async ({ page }) => {
     await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
     await createMessage({ title: "Summe", text: "## Aufgabe\n\nRechne.", sentAt: "2026-12-21T10:00:00+01:00" });
-    await page.goto("/inbox");
+    await page.goto("/messages");
 
     await page.getByRole("link", { name: "Summe" }).click();
 
-    await expect(page).toHaveURL(/\/inbox\/[\w-]{36}$/);
+    await expect(page).toHaveURL(/\/messages\/[\w-]{36}$/);
     await page.reload();
     await expect(page.getByRole("heading", { name: "Summe", level: 1 })).toBeVisible();
     await expect(page.getByRole("main")).toContainText("Sent 6 days ago");
@@ -163,12 +163,12 @@ test.describe("read", () => {
     ["something else than an ID", "zahlen-raten"],
   ]) {
     test(`Unknown message: ${kind}`, async ({ page }) => {
-      await page.goto(`/inbox/${id}`);
+      await page.goto(`/messages/${id}`);
 
       await expect(page.getByRole("heading", { name: "Message not found" })).toBeVisible();
-      await page.getByRole("link", { name: "Go to the inbox" }).click();
+      await page.getByRole("link", { name: "Go to the messages" }).click();
 
-      await expect(page).toHaveURL("/inbox");
+      await expect(page).toHaveURL("/messages");
     });
   }
 
@@ -188,7 +188,7 @@ test.describe("read", () => {
       ].join("\n\n"),
     });
 
-    await page.goto(`/inbox/${id}`);
+    await page.goto(`/messages/${id}`);
 
     const main = page.getByRole("main");
     await expect(main).toContainText("Ein Flussdiagramm");
@@ -207,10 +207,10 @@ test.describe("change", () => {
     await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
     await createMessage({ title: "Zahlen raten", text: "Rate eine Zal.", sentAt: "2026-12-26T09:00:00+01:00" });
     await createMessage({ title: "Summe", text: "Rechne.", sentAt: "2026-12-21T10:00:00+01:00" });
-    await page.goto("/inbox");
+    await page.goto("/messages");
     await page.getByRole("link", { name: "Zahlen raten" }).click();
     await page.getByRole("link", { name: "Edit" }).click();
-    await expect(page).toHaveURL(/\/inbox\/[\w-]{36}\/edit$/);
+    await expect(page).toHaveURL(/\/messages\/[\w-]{36}\/edit$/);
     await expect(titleField(page)).toHaveValue("Zahlen raten");
     await expect(textField(page)).toHaveValue("Rate eine Zal.");
 
@@ -218,10 +218,10 @@ test.describe("change", () => {
     await expect(preview(page).getByRole("strong")).toHaveText("Zahl");
     await saveButton(page).click();
 
-    await expect(page).toHaveURL(/\/inbox\/[\w-]{36}$/);
+    await expect(page).toHaveURL(/\/messages\/[\w-]{36}$/);
     await expect(page.getByRole("main")).toContainText("Rate eine Zahl.");
     await expect(page.getByRole("main")).toContainText("Sent yesterday");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Inbox" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Messages" }).click();
     await expect
       .poll(() => textLines(messages(page)))
       .toEqual([
@@ -237,7 +237,7 @@ test.describe("change", () => {
   test("says why it cannot be saved and keeps what was written", async ({ page, context }) => {
     const { id } = await createMessage({ title: "Summe", text: "Rechne." });
     const title = "Zahlen raten ".repeat(8).trim();
-    await page.goto(`/inbox/${id}/edit`);
+    await page.goto(`/messages/${id}/edit`);
     await titleField(page).fill(title);
 
     await saveButton(page).click();
@@ -256,7 +256,7 @@ test.describe("change", () => {
   });
 
   test("Unknown message", async ({ page }) => {
-    await page.goto("/inbox/00000000-0000-4000-8000-000000000000/edit");
+    await page.goto("/messages/00000000-0000-4000-8000-000000000000/edit");
 
     await expect(page.getByRole("heading", { name: "Message not found" })).toBeVisible();
   });
@@ -268,7 +268,7 @@ test.describe("delete", () => {
   test("Delete", async ({ page }) => {
     await createMessage({ title: "Summe" });
     const { id } = await createMessage({ title: "Zahlen raten" });
-    await page.goto(`/inbox/${id}`);
+    await page.goto(`/messages/${id}`);
 
     await page.getByRole("button", { name: "Delete" }).click();
     await confirmation(page).getByRole("button", { name: "Cancel" }).click();
@@ -279,7 +279,7 @@ test.describe("delete", () => {
     await page.getByRole("button", { name: "Delete" }).click();
     await confirmation(page).getByRole("button", { name: "Delete message" }).click();
 
-    await expect(page).toHaveURL("/inbox");
+    await expect(page).toHaveURL("/messages");
     await expect(messages(page).getByRole("link")).toHaveText(["Summe"]);
     expect((await getMessages()).map(({ title }) => title)).toEqual(["Summe"]);
 
@@ -289,7 +289,7 @@ test.describe("delete", () => {
 
   test("says when deleting fails", async ({ page, context }) => {
     const { id } = await createMessage({ title: "Zahlen raten" });
-    await page.goto(`/inbox/${id}`);
+    await page.goto(`/messages/${id}`);
     await page.getByRole("button", { name: "Delete" }).click();
     await signOut(context);
 
@@ -303,15 +303,15 @@ test("the navigation marks where the owner is", async ({ page }) => {
   const { id } = await createMessage({ title: "Summe" });
   const link = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 
-  await page.goto(`/inbox/${id}`);
-  await expect(link("Inbox")).toHaveAttribute("aria-current", "true");
+  await page.goto(`/messages/${id}`);
+  await expect(link("Messages")).toHaveAttribute("aria-current", "true");
   await expect(link("Programs")).not.toHaveAttribute("aria-current");
 
   await link("Programs").click();
 
   await expect(page).toHaveURL("/");
   await expect(link("Programs")).toHaveAttribute("aria-current", "true");
-  await expect(link("Inbox")).not.toHaveAttribute("aria-current");
+  await expect(link("Messages")).not.toHaveAttribute("aria-current");
 });
 
 test.describe("on a phone", () => {
@@ -322,11 +322,11 @@ test.describe("on a phone", () => {
     const text = `${title}\n\n\`\`\`\n10 PRINT "${title}"\n\`\`\`\n\n| ${title} | ${title} |\n| --- | --- |\n| 1 | 2 |`;
     const { id } = await createMessage({ title, text });
 
-    await page.goto("/inbox");
+    await page.goto("/messages");
     await expect(page.getByRole("link", { name: title })).toBeVisible();
     await expectNoSidewaysScrolling(page);
 
-    await page.goto(`/inbox/${id}`);
+    await page.goto(`/messages/${id}`);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expectNoSidewaysScrolling(page);
 
@@ -335,7 +335,7 @@ test.describe("on a phone", () => {
       page.getByRole("alertdialog").getByRole("button", { name: "Delete message" }),
     ).toBeInViewport({ ratio: 1 });
 
-    await page.goto(`/inbox/${id}/edit`);
+    await page.goto(`/messages/${id}/edit`);
     await expect(preview(page).getByRole("table")).toBeVisible();
     await expectNoSidewaysScrolling(page);
   });
