@@ -139,6 +139,23 @@ where
     }
 }
 
+/// Extracting it proves the caller may write and read assignments (role
+/// `manageAssignments`).
+pub struct ManageAssignments;
+
+impl<S> FromRequestParts<S> for ManageAssignments
+where
+    Auth: FromRef<S>,
+    S: Send + Sync,
+{
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, AppError> {
+        require_role(parts, state, "manageAssignments").await?;
+        Ok(ManageAssignments)
+    }
+}
+
 async fn require_role<S>(parts: &mut Parts, state: &S, role: &str) -> Result<(), AppError>
 where
     Auth: FromRef<S>,

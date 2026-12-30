@@ -31,6 +31,7 @@ A per-app gateway owns sign-in: oauth2-proxy behind Traefik ForwardAuth, holding
 - `roles`:
   - `readPrograms` for programs, listings, screenshots and tapes
   - `manageDevices` for creating, listing and revoking device tokens
+  - `manageAssignments` for writing and reading assignments
 - To add a role, declare it in p07 `register_api` and grant it to the test user in `test/mock-oidc.json` (`roles.owner`). Users get it at their next sign-in.
 
 ## Server

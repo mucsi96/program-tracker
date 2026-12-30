@@ -15,8 +15,8 @@ const redirectUri = "http://localhost/test";
 
 /**
  * Runs the authorization code flow with PKCE, which the mock approves without
- * a login. By default the token has the owner's roles, `readPrograms` and
- * `manageDevices`.
+ * a login. By default the token has the owner's roles, `readPrograms`,
+ * `manageDevices` and `manageAssignments`.
  */
 export async function getAccessToken(clientId: Client = "program-tracker-e2e"): Promise<string> {
   const verifier = randomBytes(32).toString("base64url");

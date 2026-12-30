@@ -12,7 +12,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { languageNames, usePrograms, type ProgramSummary } from "./api"
 import { Screenshot } from "./Screenshot"
-import { submissionDay } from "./submissionDay"
+import { submissionDay } from "@/lib/submissionDay"
 
 export function ProgramsPage() {
   return (
