@@ -38,7 +38,8 @@ pub fn app(state: AppState) -> Router {
             SecFetchLayer::new(|policy| {
                 policy.reject_missing_metadata();
             })
-            .allowing(programs::DEVICE_PATHS),
+            // Once for all paths: a second call would replace the first.
+            .allowing([&programs::DEVICE_PATHS[..], &[assignments::DEVICE_PATH]].concat()),
         );
     Router::new()
         .merge(health::routes())

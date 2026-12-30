@@ -57,11 +57,12 @@ Add one only when a spec requires it.
   - The only exclusions are the routes for devices (`spectrum-launcher` on the ZX Spectrum):
     - `GET` and `POST /api/device/programs`
     - `PUT /api/device/programs/favorite`
+    - `GET /api/device/assignments`
   - They authenticate with a device token:
     - 32 random bytes, base64url, shown once
     - only its SHA-256 is stored, so a lost token is replaced, never recovered
     - created and revoked by `manageDevices` users
-    - can submit programs, read all of them, favorite or not, and mark them as favorite, and nothing else
+    - can submit programs, read all of them, favorite or not, mark them as favorite and read the assignments, and nothing else
   - Each route verifies the token in the `DeviceTokenHolder` extractor, and its exact path is exempt from the CSRF layer.
   - A missing, malformed, unknown or revoked token gets the same 401, and so does a platform token.
 

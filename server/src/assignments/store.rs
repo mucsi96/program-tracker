@@ -40,6 +40,15 @@ pub async fn list(conn: &mut AsyncPgConnection) -> QueryResult<Vec<AssignmentSum
         .await
 }
 
+/// Newest first.
+pub async fn list_with_texts(conn: &mut AsyncPgConnection) -> QueryResult<Vec<Assignment>> {
+    assignments::table
+        .select(Assignment::as_select())
+        .order((assignments::sent_at.desc(), assignments::id))
+        .load(conn)
+        .await
+}
+
 pub async fn find(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<Option<Assignment>> {
     assignments::table
         .find(id)

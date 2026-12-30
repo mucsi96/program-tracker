@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { getAccessToken } from "../auth.ts";
-import { createAssignment, getAssignments } from "../db.ts";
+import { createAssignment, createDeviceToken, getAssignments } from "../db.ts";
+import { listDeviceAssignments } from "../device.ts";
 import { pod } from "../pod.ts";
 
 const KB = 1024;
@@ -80,4 +81,34 @@ test.each([
 ])("the server refuses %s", async (_, assignment, error) => {
   expect(await send(assignment)).toEqual({ status: 400, body: { error } });
   expect(await getAssignments()).toEqual([]);
+});
+
+describe("the device's list", () => {
+  test("has every assignment with its text, newest first", async () => {
+    const text = "# Übung\n\n```\n10 PRINT  \"Hallo\"\n  20 GO TO 10\n```\n";
+    const summe = await createAssignment({ title: "Summe", sentAt: "2026-12-20T09:00:00Z" });
+    const raten = await createAssignment({ title: "Zahlen raten", text, sentAt: "2026-12-26T09:00:00Z" });
+    const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+
+    expect(await listDeviceAssignments(token)).toEqual({
+      status: 200,
+      challenge: undefined,
+      body: [
+        { id: raten.id, title: "Zahlen raten", sentAt: "2026-12-26T09:00:00Z", text },
+        { id: summe.id, title: "Summe", sentAt: "2026-12-20T09:00:00Z", text: "Schreib ein Programm." },
+      ],
+    });
+  });
+
+  test("needs a device token: neither none nor the owner's access token will do", async () => {
+    await createAssignment({ title: "Summe" });
+
+    for (const wrong of [null, await getAccessToken()]) {
+      expect(await listDeviceAssignments(wrong)).toEqual({
+        status: 401,
+        challenge: "Bearer",
+        body: { error: "Unauthorized" },
+      });
+    }
+  });
 });
