@@ -15,6 +15,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { navigate } from "@/lib/location"
 import { submissionDay } from "@/lib/submissionDay"
+import { cn } from "@/lib/utils"
 import { useDeleteAssignment, type AssignmentSummary } from "./api"
 import { LoadedAssignment } from "./LoadedAssignment"
 import { Markdown } from "./Markdown"
@@ -41,7 +42,7 @@ export function AssignmentPage({ id }: { id: string }) {
             <div className="flex gap-3">
               <AppLink
                 href={`/assignments/${id}/edit`}
-                className={buttonVariants({ variant: "outline" })}
+                className={cn(buttonVariants({ variant: "outline" }))}
               >
                 Edit
               </AppLink>
