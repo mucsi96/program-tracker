@@ -1,10 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expectNoSidewaysScrolling, textLines } from "../app.ts";
 import { signOut } from "../auth.ts";
-import { createAssignment, getAssignments } from "../db.ts";
+import { createMessage, getMessages } from "../db.ts";
 import { expect, test } from "../fixtures.ts";
 
-const assignments = (page: Page) => page.getByRole("list", { name: "Assignments" }).getByRole("listitem");
+const messages = (page: Page) => page.getByRole("list", { name: "Messages" }).getByRole("listitem");
 const titleField = (page: Page) => page.getByRole("textbox", { name: "Title" });
 const textField = (page: Page) => page.getByRole("textbox", { name: "Text" });
 const sendButton = (page: Page) => page.getByRole("button", { name: "Send" });
@@ -32,21 +32,21 @@ Der Computer denkt sich **eine Zahl**.
 test.describe("write", () => {
   test("Send", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Assignments" }).click();
-    await page.getByRole("link", { name: "New assignment" }).click();
-    await expect(page).toHaveURL("/assignments/new");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Messages" }).click();
+    await page.getByRole("link", { name: "New message" }).click();
+    await expect(page).toHaveURL("/messages/new");
 
     await titleField(page).fill("  Zahlen raten ");
     await textField(page).fill(worksheet);
     await sendButton(page).click();
 
-    await expect(page).toHaveURL("/assignments");
-    await expect.poll(() => textLines(assignments(page))).toEqual([["Zahlen raten", "today"]]);
-    expect(await getAssignments()).toEqual([{ title: "Zahlen raten", text: worksheet }]);
+    await expect(page).toHaveURL("/messages");
+    await expect.poll(() => textLines(messages(page))).toEqual([["Zahlen raten", "today"]]);
+    expect(await getMessages()).toEqual([{ title: "Zahlen raten", text: worksheet }]);
   });
 
   test("Preview", async ({ page }) => {
-    await page.goto("/assignments/new");
+    await page.goto("/messages/new");
     await expect(preview(page)).toContainText("Nothing to preview yet");
 
     await textField(page).fill(worksheet);
@@ -62,7 +62,7 @@ test.describe("write", () => {
   });
 
   test("Title or text is missing", async ({ page }) => {
-    await page.goto("/assignments/new");
+    await page.goto("/messages/new");
     await textField(page).fill("  \n");
 
     await sendButton(page).click();
@@ -76,13 +76,13 @@ test.describe("write", () => {
     await sendButton(page).click();
 
     await expect(textField(page)).toBeFocused();
-    await expect(page).toHaveURL("/assignments/new");
-    expect(await getAssignments()).toEqual([]);
+    await expect(page).toHaveURL("/messages/new");
+    expect(await getMessages()).toEqual([]);
   });
 
   test("Too long: says why and keeps what was written", async ({ page }) => {
     const title = "Zahlen raten ".repeat(8).trim();
-    await page.goto("/assignments/new");
+    await page.goto("/messages/new");
     await titleField(page).fill(title);
     await textField(page).fill("Los!");
 
@@ -94,14 +94,14 @@ test.describe("write", () => {
   });
 
   test("says when sending fails", async ({ page, context }) => {
-    await page.goto("/assignments/new");
+    await page.goto("/messages/new");
     await titleField(page).fill("Zahlen raten");
     await textField(page).fill("Los!");
     await signOut(context);
 
     await sendButton(page).click();
 
-    await expect(page.getByRole("alert")).toContainText("Could not send the assignment");
+    await expect(page.getByRole("alert")).toContainText("Could not send the message");
     await expect(page.getByRole("alert")).toContainText("Try again.");
     await expect(textField(page)).toHaveValue("Los!");
   });
@@ -110,47 +110,47 @@ test.describe("write", () => {
 test.describe("list", () => {
   test("Newest first", async ({ page }) => {
     await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
-    await createAssignment({ title: "Zahlen raten", sentAt: "2026-12-27T09:00:00+01:00" });
-    await createAssignment({ title: "Summe", sentAt: "2026-12-21T10:00:00+01:00" });
+    await createMessage({ title: "Zahlen raten", sentAt: "2026-12-27T09:00:00+01:00" });
+    await createMessage({ title: "Summe", sentAt: "2026-12-21T10:00:00+01:00" });
 
-    await page.goto("/assignments");
+    await page.goto("/messages");
 
     await expect
-      .poll(() => textLines(assignments(page)))
+      .poll(() => textLines(messages(page)))
       .toEqual([
         ["Zahlen raten", "today"],
         ["Summe", "6 days ago"],
       ]);
   });
 
-  test("No assignments yet", async ({ page }) => {
-    await page.goto("/assignments");
+  test("No messages yet", async ({ page }) => {
+    await page.goto("/messages");
 
-    await expect(page.getByRole("heading", { name: "No assignments yet" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No messages yet" })).toBeVisible();
     await page.getByRole("link", { name: "Write one" }).click();
 
-    await expect(page.getByRole("heading", { name: "New assignment", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "New message", level: 1 })).toBeVisible();
   });
 
-  test("says when the assignments cannot be loaded", async ({ page, context }) => {
+  test("says when the messages cannot be loaded", async ({ page, context }) => {
     await signOut(context);
 
-    await page.goto("/assignments");
+    await page.goto("/messages");
 
     // Shown once the retries are used up, about seven seconds.
-    await expect(page.getByRole("alert")).toContainText("Could not load the assignments", { timeout: 15_000 });
+    await expect(page.getByRole("alert")).toContainText("Could not load the messages", { timeout: 15_000 });
   });
 });
 
 test.describe("read", () => {
   test("shows the formatted text at its own address", async ({ page }) => {
     await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
-    await createAssignment({ title: "Summe", text: "## Aufgabe\n\nRechne.", sentAt: "2026-12-21T10:00:00+01:00" });
-    await page.goto("/assignments");
+    await createMessage({ title: "Summe", text: "## Aufgabe\n\nRechne.", sentAt: "2026-12-21T10:00:00+01:00" });
+    await page.goto("/messages");
 
     await page.getByRole("link", { name: "Summe" }).click();
 
-    await expect(page).toHaveURL(/\/assignments\/[\w-]{36}$/);
+    await expect(page).toHaveURL(/\/messages\/[\w-]{36}$/);
     await page.reload();
     await expect(page.getByRole("heading", { name: "Summe", level: 1 })).toBeVisible();
     await expect(page.getByRole("main")).toContainText("Sent 6 days ago");
@@ -162,13 +162,13 @@ test.describe("read", () => {
     ["an unused ID", "00000000-0000-4000-8000-000000000000"],
     ["something else than an ID", "zahlen-raten"],
   ]) {
-    test(`Unknown assignment: ${kind}`, async ({ page }) => {
-      await page.goto(`/assignments/${id}`);
+    test(`Unknown message: ${kind}`, async ({ page }) => {
+      await page.goto(`/messages/${id}`);
 
-      await expect(page.getByRole("heading", { name: "Assignment not found" })).toBeVisible();
-      await page.getByRole("link", { name: "Go to the assignments" }).click();
+      await expect(page.getByRole("heading", { name: "Message not found" })).toBeVisible();
+      await page.getByRole("link", { name: "Go to the messages" }).click();
 
-      await expect(page).toHaveURL("/assignments");
+      await expect(page).toHaveURL("/messages");
     });
   }
 
@@ -178,7 +178,7 @@ test.describe("read", () => {
       outside.push(route.request().url());
       return route.abort();
     });
-    const { id } = await createAssignment({
+    const { id } = await createMessage({
       title: "Bild",
       text: [
         "![Ein Flussdiagramm](https://pictures.example/a.png)",
@@ -188,7 +188,7 @@ test.describe("read", () => {
       ].join("\n\n"),
     });
 
-    await page.goto(`/assignments/${id}`);
+    await page.goto(`/messages/${id}`);
 
     const main = page.getByRole("main");
     await expect(main).toContainText("Ein Flussdiagramm");
@@ -205,12 +205,12 @@ test.describe("read", () => {
 test.describe("change", () => {
   test("Correct a mistake", async ({ page }) => {
     await page.clock.setFixedTime("2026-12-27T12:00:00+01:00");
-    await createAssignment({ title: "Zahlen raten", text: "Rate eine Zal.", sentAt: "2026-12-26T09:00:00+01:00" });
-    await createAssignment({ title: "Summe", text: "Rechne.", sentAt: "2026-12-21T10:00:00+01:00" });
-    await page.goto("/assignments");
+    await createMessage({ title: "Zahlen raten", text: "Rate eine Zal.", sentAt: "2026-12-26T09:00:00+01:00" });
+    await createMessage({ title: "Summe", text: "Rechne.", sentAt: "2026-12-21T10:00:00+01:00" });
+    await page.goto("/messages");
     await page.getByRole("link", { name: "Zahlen raten" }).click();
     await page.getByRole("link", { name: "Edit" }).click();
-    await expect(page).toHaveURL(/\/assignments\/[\w-]{36}\/edit$/);
+    await expect(page).toHaveURL(/\/messages\/[\w-]{36}\/edit$/);
     await expect(titleField(page)).toHaveValue("Zahlen raten");
     await expect(textField(page)).toHaveValue("Rate eine Zal.");
 
@@ -218,31 +218,31 @@ test.describe("change", () => {
     await expect(preview(page).getByRole("strong")).toHaveText("Zahl");
     await saveButton(page).click();
 
-    await expect(page).toHaveURL(/\/assignments\/[\w-]{36}$/);
+    await expect(page).toHaveURL(/\/messages\/[\w-]{36}$/);
     await expect(page.getByRole("main")).toContainText("Rate eine Zahl.");
     await expect(page.getByRole("main")).toContainText("Sent yesterday");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Assignments" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Messages" }).click();
     await expect
-      .poll(() => textLines(assignments(page)))
+      .poll(() => textLines(messages(page)))
       .toEqual([
         ["Zahlen raten", "yesterday"],
         ["Summe", "6 days ago"],
       ]);
-    expect(await getAssignments()).toEqual([
+    expect(await getMessages()).toEqual([
       { title: "Summe", text: "Rechne." },
       { title: "Zahlen raten", text: "Rate eine **Zahl**." },
     ]);
   });
 
   test("says why it cannot be saved and keeps what was written", async ({ page, context }) => {
-    const { id } = await createAssignment({ title: "Summe", text: "Rechne." });
+    const { id } = await createMessage({ title: "Summe", text: "Rechne." });
     const title = "Zahlen raten ".repeat(8).trim();
-    await page.goto(`/assignments/${id}/edit`);
+    await page.goto(`/messages/${id}/edit`);
     await titleField(page).fill(title);
 
     await saveButton(page).click();
 
-    await expect(page.getByRole("alert")).toContainText("Could not save the assignment");
+    await expect(page.getByRole("alert")).toContainText("Could not save the message");
     await expect(page.getByRole("alert")).toContainText("The title is over 100 characters");
     await expect(titleField(page)).toHaveValue(title);
 
@@ -252,13 +252,13 @@ test.describe("change", () => {
 
     await expect(page.getByRole("alert")).toContainText("Try again.");
     await expect(titleField(page)).toHaveValue("Zahlen raten");
-    expect(await getAssignments()).toEqual([{ title: "Summe", text: "Rechne." }]);
+    expect(await getMessages()).toEqual([{ title: "Summe", text: "Rechne." }]);
   });
 
-  test("Unknown assignment", async ({ page }) => {
-    await page.goto("/assignments/00000000-0000-4000-8000-000000000000/edit");
+  test("Unknown message", async ({ page }) => {
+    await page.goto("/messages/00000000-0000-4000-8000-000000000000/edit");
 
-    await expect(page.getByRole("heading", { name: "Assignment not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Message not found" })).toBeVisible();
   });
 });
 
@@ -266,52 +266,52 @@ test.describe("delete", () => {
   const confirmation = (page: Page) => page.getByRole("alertdialog", { name: "Delete Zahlen raten?" });
 
   test("Delete", async ({ page }) => {
-    await createAssignment({ title: "Summe" });
-    const { id } = await createAssignment({ title: "Zahlen raten" });
-    await page.goto(`/assignments/${id}`);
+    await createMessage({ title: "Summe" });
+    const { id } = await createMessage({ title: "Zahlen raten" });
+    await page.goto(`/messages/${id}`);
 
     await page.getByRole("button", { name: "Delete" }).click();
     await confirmation(page).getByRole("button", { name: "Cancel" }).click();
 
     await expect(confirmation(page)).toBeHidden();
-    expect((await getAssignments()).map(({ title }) => title)).toEqual(["Summe", "Zahlen raten"]);
+    expect((await getMessages()).map(({ title }) => title)).toEqual(["Summe", "Zahlen raten"]);
 
     await page.getByRole("button", { name: "Delete" }).click();
-    await confirmation(page).getByRole("button", { name: "Delete assignment" }).click();
+    await confirmation(page).getByRole("button", { name: "Delete message" }).click();
 
-    await expect(page).toHaveURL("/assignments");
-    await expect(assignments(page).getByRole("link")).toHaveText(["Summe"]);
-    expect((await getAssignments()).map(({ title }) => title)).toEqual(["Summe"]);
+    await expect(page).toHaveURL("/messages");
+    await expect(messages(page).getByRole("link")).toHaveText(["Summe"]);
+    expect((await getMessages()).map(({ title }) => title)).toEqual(["Summe"]);
 
     await page.goBack();
-    await expect(page.getByRole("heading", { name: "Assignment not found" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Message not found" })).toBeVisible();
   });
 
   test("says when deleting fails", async ({ page, context }) => {
-    const { id } = await createAssignment({ title: "Zahlen raten" });
-    await page.goto(`/assignments/${id}`);
+    const { id } = await createMessage({ title: "Zahlen raten" });
+    await page.goto(`/messages/${id}`);
     await page.getByRole("button", { name: "Delete" }).click();
     await signOut(context);
 
-    await confirmation(page).getByRole("button", { name: "Delete assignment" }).click();
+    await confirmation(page).getByRole("button", { name: "Delete message" }).click();
 
-    await expect(confirmation(page).getByRole("alert")).toContainText("Could not delete the assignment");
+    await expect(confirmation(page).getByRole("alert")).toContainText("Could not delete the message");
   });
 });
 
 test("the navigation marks where the owner is", async ({ page }) => {
-  const { id } = await createAssignment({ title: "Summe" });
+  const { id } = await createMessage({ title: "Summe" });
   const link = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 
-  await page.goto(`/assignments/${id}`);
-  await expect(link("Assignments")).toHaveAttribute("aria-current", "true");
+  await page.goto(`/messages/${id}`);
+  await expect(link("Messages")).toHaveAttribute("aria-current", "true");
   await expect(link("Programs")).not.toHaveAttribute("aria-current");
 
   await link("Programs").click();
 
   await expect(page).toHaveURL("/");
   await expect(link("Programs")).toHaveAttribute("aria-current", "true");
-  await expect(link("Assignments")).not.toHaveAttribute("aria-current");
+  await expect(link("Messages")).not.toHaveAttribute("aria-current");
 });
 
 test.describe("on a phone", () => {
@@ -320,22 +320,22 @@ test.describe("on a phone", () => {
   test("the longest title and wide content fit", async ({ page }) => {
     const title = "donaudampfschifffahrt".repeat(5).slice(0, 100);
     const text = `${title}\n\n\`\`\`\n10 PRINT "${title}"\n\`\`\`\n\n| ${title} | ${title} |\n| --- | --- |\n| 1 | 2 |`;
-    const { id } = await createAssignment({ title, text });
+    const { id } = await createMessage({ title, text });
 
-    await page.goto("/assignments");
+    await page.goto("/messages");
     await expect(page.getByRole("link", { name: title })).toBeVisible();
     await expectNoSidewaysScrolling(page);
 
-    await page.goto(`/assignments/${id}`);
+    await page.goto(`/messages/${id}`);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expectNoSidewaysScrolling(page);
 
     await page.getByRole("button", { name: "Delete" }).click();
     await expect(
-      page.getByRole("alertdialog").getByRole("button", { name: "Delete assignment" }),
+      page.getByRole("alertdialog").getByRole("button", { name: "Delete message" }),
     ).toBeInViewport({ ratio: 1 });
 
-    await page.goto(`/assignments/${id}/edit`);
+    await page.goto(`/messages/${id}/edit`);
     await expect(preview(page).getByRole("table")).toBeVisible();
     await expectNoSidewaysScrolling(page);
   });

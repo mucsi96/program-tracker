@@ -41,13 +41,13 @@ address that shows the formatted text.
 #### Scenario: Newest first
 
 - **GIVEN** "Summe" was sent 6 days ago and "Zahlen raten" today
-- **WHEN** the owner opens the inbox
+- **WHEN** the owner opens the messages
 - **THEN** "Zahlen raten" is listed before "Summe"
 
 #### Scenario: No messages yet
 
 - **GIVEN** nothing was sent
-- **WHEN** the owner opens the inbox
+- **WHEN** the owner opens the messages
 - **THEN** the page says so and offers to write one
 
 #### Scenario: Unknown message

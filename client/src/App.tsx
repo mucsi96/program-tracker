@@ -1,7 +1,3 @@
-import { AssignmentPage } from "@/assignments/AssignmentPage"
-import { AssignmentsPage } from "@/assignments/AssignmentsPage"
-import { EditAssignmentPage } from "@/assignments/EditAssignmentPage"
-import { NewAssignmentPage } from "@/assignments/NewAssignmentPage"
 import { AppLink } from "@/components/app-link"
 import {
   Empty,
@@ -10,6 +6,10 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { usePathname } from "@/lib/location"
+import { EditMessagePage } from "@/messages/EditMessagePage"
+import { MessagePage } from "@/messages/MessagePage"
+import { MessagesPage } from "@/messages/MessagesPage"
+import { NewMessagePage } from "@/messages/NewMessagePage"
 import { ProfileMenu } from "@/profile/ProfileMenu"
 import { ProgramPage } from "@/programs/ProgramPage"
 import { ProgramsPage } from "@/programs/ProgramsPage"
@@ -41,7 +41,7 @@ export function App() {
 
 const sections = [
   { name: "Programs", href: "/", path: /^\/($|programs\/)/ },
-  { name: "Assignments", href: "/assignments", path: /^\/assignments($|\/)/ },
+  { name: "Messages", href: "/messages", path: /^\/messages($|\/)/ },
 ]
 
 /** Below the app's name on a phone, beside it from `sm` up. */
@@ -70,24 +70,20 @@ function Navigation({ pathname }: { pathname: string }) {
 
 /** `/programs/<id>`, or `/programs/<id>/versions/<number>` for one version. */
 const programPath = /^\/programs\/([^/]+)(?:\/versions\/(\d+))?$/
-/** `/assignments/<id>`, or `/assignments/<id>/edit` to change it. */
-const assignmentPath = /^\/assignments\/([^/]+)(\/edit)?$/
+/** `/messages/<id>`, or `/messages/<id>/edit` to change it. */
+const messagePath = /^\/messages\/([^/]+)(\/edit)?$/
 
 function Page({ pathname }: { pathname: string }) {
   if (pathname === "/") return <ProgramsPage />
   if (pathname === "/settings/devices") return <SettingsPage />
-  if (pathname === "/assignments") return <AssignmentsPage />
-  if (pathname === "/assignments/new") return <NewAssignmentPage />
+  if (pathname === "/messages") return <MessagesPage />
+  if (pathname === "/messages/new") return <NewMessagePage />
 
-  const assignment = assignmentPath.exec(pathname)
-  if (assignment) {
-    const [, id, edit] = assignment
-    // Keyed, so what was written for one assignment never ends up in another.
-    return edit ? (
-      <EditAssignmentPage key={id} id={id} />
-    ) : (
-      <AssignmentPage id={id} />
-    )
+  const message = messagePath.exec(pathname)
+  if (message) {
+    const [, id, edit] = message
+    // Keyed, so what was written for one message never ends up in another.
+    return edit ? <EditMessagePage key={id} id={id} /> : <MessagePage id={id} />
   }
 
   const program = programPath.exec(pathname)

@@ -139,11 +139,11 @@ where
     }
 }
 
-/// Extracting it proves the caller may write and read assignments (role
-/// `manageAssignments`).
-pub struct ManageAssignments;
+/// Extracting it proves the caller may write and read messages (role
+/// `manageMessages`).
+pub struct ManageMessages;
 
-impl<S> FromRequestParts<S> for ManageAssignments
+impl<S> FromRequestParts<S> for ManageMessages
 where
     Auth: FromRef<S>,
     S: Send + Sync,
@@ -151,8 +151,8 @@ where
     type Rejection = AppError;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, AppError> {
-        require_role(parts, state, "manageAssignments").await?;
-        Ok(ManageAssignments)
+        require_role(parts, state, "manageMessages").await?;
+        Ok(ManageMessages)
     }
 }
 

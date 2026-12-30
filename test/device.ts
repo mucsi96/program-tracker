@@ -44,9 +44,9 @@ export async function markFavorite(token: string | null, mark: { id: string; fav
   return send(token, "PUT", "/api/device/programs/favorite", mark);
 }
 
-/** Requests the assignments with the given bearer token, or without one for `null`. */
-export async function listDeviceAssignments(token: string | null) {
-  return send(token, "GET", "/api/device/assignments");
+/** Requests the messages with the given bearer token, or without one for `null`. */
+export async function listDeviceMessages(token: string | null) {
+  return send(token, "GET", "/api/device/messages");
 }
 
 async function send(token: string | null, method: string, path: string, content?: unknown) {

@@ -51,7 +51,8 @@ succeeds, because the message was deleted in the meantime.
 
 ### Web app
 
-- `/inbox`, `/inbox/new`, `/inbox/{id}` and `/inbox/{id}/edit`. The header gets a navigation with "Programs" and "Inbox".
+- `/messages`, `/messages/new`, `/messages/{id}` and `/messages/{id}/edit`. The header gets a navigation with "Programs" and
+  "Messages", not "Inbox", because the owner only sends them there.
 - The form shows the text and its preview side by side, and below each other on a phone.
 - `react-markdown` with `remark-gfm` renders to React elements without `dangerouslySetInnerHTML`. HTML stays text by default,
   and `img` is replaced by its description. Writing a Markdown renderer isn't worth it.

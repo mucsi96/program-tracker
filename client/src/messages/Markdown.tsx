@@ -78,7 +78,7 @@ const components: Components = {
   ),
 }
 
-/** An assignment's text, formatted. HTML in it stays text. */
+/** A message's text, formatted. HTML in it stays text. */
 export function Markdown({ text }: { text: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-3 text-sm/relaxed wrap-anywhere">

@@ -31,7 +31,7 @@ A per-app gateway owns sign-in: oauth2-proxy behind Traefik ForwardAuth, holding
 - `roles`:
   - `readPrograms` for programs, listings, screenshots and tapes
   - `manageDevices` for creating, listing and revoking device tokens
-  - `manageAssignments` for writing and reading assignments
+  - `manageMessages` for writing and reading messages
 - To add a role, declare it in p07 `register_api` and grant it to the test user in `test/mock-oidc.json` (`roles.owner`). Users get it at their next sign-in.
 
 ## Server
@@ -57,12 +57,12 @@ Add one only when a spec requires it.
   - The only exclusions are the routes for devices (`spectrum-launcher` on the ZX Spectrum):
     - `GET` and `POST /api/device/programs`
     - `PUT /api/device/programs/favorite`
-    - `GET /api/device/assignments`
+    - `GET /api/device/messages`
   - They authenticate with a device token:
     - 32 random bytes, base64url, shown once
     - only its SHA-256 is stored, so a lost token is replaced, never recovered
     - created and revoked by `manageDevices` users
-    - can submit programs, read all of them, favorite or not, mark them as favorite and read the assignments, and nothing else
+    - can submit programs, read all of them, favorite or not, mark them as favorite and read the messages, and nothing else
   - Each route verifies the token in the `DeviceTokenHolder` extractor, and its exact path is exempt from the CSRF layer.
   - A missing, malformed, unknown or revoked token gets the same 401, and so does a platform token.
 

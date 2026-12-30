@@ -136,7 +136,7 @@ export async function getDeviceTokens(): Promise<Record<string, unknown>[]> {
   return rows.map(({ token }) => token);
 }
 
-export type AssignmentFixture = {
+export type MessageFixture = {
   title: string;
   /** Markdown; `Schreib ein Programm.` unless given. */
   text?: string;
@@ -144,16 +144,16 @@ export type AssignmentFixture = {
   sentAt?: string;
 };
 
-/** Inserts an assignment, as sending it would have stored it. */
-export async function createAssignment({
+/** Inserts a message, as sending it would have stored it. */
+export async function createMessage({
   title,
   text = "Schreib ein Programm.",
   sentAt,
-}: AssignmentFixture): Promise<{ id: string }> {
+}: MessageFixture): Promise<{ id: string }> {
   const {
     rows: [{ id }],
   } = await pool.query<{ id: string }>(
-    `INSERT INTO program_tracker.assignments (title, text, sent_at)
+    `INSERT INTO program_tracker.messages (title, text, sent_at)
      VALUES ($1, $2, coalesce($3, now()))
      RETURNING id`,
     [title, text, sentAt ?? null],
@@ -161,12 +161,12 @@ export async function createAssignment({
   return { id };
 }
 
-export type StoredAssignment = { title: string; text: string };
+export type StoredMessage = { title: string; text: string };
 
-/** Every stored assignment, by title. */
-export async function getAssignments(): Promise<StoredAssignment[]> {
-  const { rows } = await pool.query<StoredAssignment>(
-    "SELECT title, text FROM program_tracker.assignments ORDER BY title",
+/** Every stored message, by title. */
+export async function getMessages(): Promise<StoredMessage[]> {
+  const { rows } = await pool.query<StoredMessage>(
+    "SELECT title, text FROM program_tracker.messages ORDER BY title",
   );
   return rows;
 }

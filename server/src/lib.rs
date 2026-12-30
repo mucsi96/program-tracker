@@ -5,7 +5,6 @@ use tower_sec_fetch::SecFetchLayer;
 use crate::auth::Auth;
 use crate::db::DbPool;
 
-mod assignments;
 pub mod auth;
 pub mod config;
 pub mod db;
@@ -13,6 +12,7 @@ mod devices;
 pub mod error;
 mod extract;
 mod health;
+mod messages;
 mod programs;
 pub mod schema;
 
@@ -33,13 +33,13 @@ pub fn app(state: AppState) -> Router {
     let api = Router::new()
         .merge(programs::routes())
         .merge(devices::routes())
-        .merge(assignments::routes())
+        .merge(messages::routes())
         .layer(
             SecFetchLayer::new(|policy| {
                 policy.reject_missing_metadata();
             })
             // Once for all paths: a second call would replace the first.
-            .allowing([&programs::DEVICE_PATHS[..], &[assignments::DEVICE_PATH]].concat()),
+            .allowing([&programs::DEVICE_PATHS[..], &[messages::DEVICE_PATH]].concat()),
         );
     Router::new()
         .merge(health::routes())

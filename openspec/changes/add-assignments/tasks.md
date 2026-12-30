@@ -23,12 +23,12 @@ messages and keep the old names.
 
 - [x] 4.1 In `spectrum-launcher`, switch between list and text with Left and Right, and select or scroll with Up and Down as in design.md, with a highlighted border and matching key help; remove Page Up and Page Down; test-first with unit tests for "Switch between list and text", "Long message" (to both ends) and the key help; update the README; install it on the Pi and verify both scenarios with its keyboard
 
-## 5. From assignments to an inbox
+## 5. From assignments to messages
 
 - [x] 5.1 In `p07`, add the role `manageMessages`, and `GET /api/device/messages` and `PUT /api/device/messages/read` to `excluded_routes`, next to the old ones; verify `terraform plan` shows only these, apply it after the owner approves, and verify that a new sign-in carries the role
-- [ ] 5.2 Rename assignments to messages in the server, the web app and the tests as in design.md, with a migration that keeps what was sent; change the role in `test/mock-oidc.json` and the `auth` skill; test-first by changing the existing `ui` and `api` tests to the new names, addresses and routes; verify in production that messages sent earlier are listed
+- [x] 5.2 Rename assignments to messages in the server, the web app and the tests as in design.md, with a migration that keeps what was sent; change the role in `test/mock-oidc.json` and the `auth` skill; test-first by changing the existing `ui` and `api` tests to the new names, addresses and routes; verify in production that messages sent earlier are listed
 - [ ] 5.3 In `spectrum-launcher`, read `/api/device/messages` and rename "Aufgaben" to "Nachrichten" in the menu, the code and the README; change the unit tests first; install it on the Pi soon after 5.2 is deployed and verify "Read"
-- [ ] 5.4 In `p07`, remove the role `manageAssignments` and the route `/api/device/assignments`; verify `terraform plan` shows only these, apply it after the owner approves, and verify that the inbox still works in the web app and on the Spectrum
+- [ ] 5.4 In `p07`, remove the role `manageAssignments` and the route `/api/device/assignments`; verify `terraform plan` shows only these, apply it after the owner approves, and verify that the messages still work in the web app and on the Spectrum
 
 ## 6. Notice unread messages
 

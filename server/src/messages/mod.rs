@@ -1,4 +1,4 @@
-//! The assignments the owner writes for the child, in Markdown. Devices read them.
+//! The messages the owner writes for the child, in Markdown. Devices read them.
 
 mod store;
 
@@ -10,13 +10,13 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::AppState;
-use crate::auth::ManageAssignments;
+use crate::auth::ManageMessages;
 use crate::db::DbConn;
 use crate::devices::DeviceTokenHolder;
 use crate::error::AppError;
 use crate::extract::{self, Path};
 
-use store::{Assignment, AssignmentSummary};
+use store::{Message, MessageSummary};
 
 const KB: usize = 1024;
 /// Fits the longest text even when JSON escapes many of its characters.
@@ -24,12 +24,12 @@ const MAX_BODY: usize = 512 * KB;
 
 /// The route for devices, below `/api`. It is outside the gateway's session and
 /// exempt from the CSRF layer.
-pub const DEVICE_PATH: &str = "/device/assignments";
+pub const DEVICE_PATH: &str = "/device/messages";
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/assignments", get(list).post(send))
-        .route("/assignments/{id}", get(find).put(change).delete(delete))
+        .route("/messages", get(list).post(send))
+        .route("/messages/{id}", get(find).put(change).delete(delete))
         .route(DEVICE_PATH, get(list_for_device))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
@@ -84,9 +84,9 @@ impl TryFrom<RawContent> for Content {
 }
 
 async fn list(
-    _: ManageAssignments,
+    _: ManageMessages,
     DbConn(mut conn): DbConn,
-) -> Result<Json<Vec<AssignmentSummary>>, AppError> {
+) -> Result<Json<Vec<MessageSummary>>, AppError> {
     Ok(Json(store::list(&mut conn).await?))
 }
 
@@ -94,15 +94,15 @@ async fn list(
 async fn list_for_device(
     _: DeviceTokenHolder,
     DbConn(mut conn): DbConn,
-) -> Result<Json<Vec<Assignment>>, AppError> {
+) -> Result<Json<Vec<Message>>, AppError> {
     Ok(Json(store::list_with_texts(&mut conn).await?))
 }
 
 async fn find(
-    _: ManageAssignments,
+    _: ManageMessages,
     Path(id): Path<Uuid>,
     DbConn(mut conn): DbConn,
-) -> Result<Json<Assignment>, AppError> {
+) -> Result<Json<Message>, AppError> {
     store::find(&mut conn, id)
         .await?
         .map(Json)
@@ -110,10 +110,10 @@ async fn find(
 }
 
 async fn send(
-    _: ManageAssignments,
+    _: ManageMessages,
     DbConn(mut conn): DbConn,
     extract::Json(raw): extract::Json<RawContent>,
-) -> Result<(StatusCode, Json<AssignmentSummary>), AppError> {
+) -> Result<(StatusCode, Json<MessageSummary>), AppError> {
     let content = Content::try_from(raw).map_err(AppError::BadRequest)?;
     let sent = store::insert(&mut conn, &content).await?;
     Ok((StatusCode::CREATED, Json(sent)))
@@ -121,11 +121,11 @@ async fn send(
 
 /// Keeps the day it was sent.
 async fn change(
-    _: ManageAssignments,
+    _: ManageMessages,
     Path(id): Path<Uuid>,
     DbConn(mut conn): DbConn,
     extract::Json(raw): extract::Json<RawContent>,
-) -> Result<Json<Assignment>, AppError> {
+) -> Result<Json<Message>, AppError> {
     let content = Content::try_from(raw).map_err(AppError::BadRequest)?;
     store::update(&mut conn, id, &content)
         .await?
@@ -133,9 +133,9 @@ async fn change(
         .ok_or(AppError::NotFound)
 }
 
-/// Succeeds for an unknown ID too: that assignment is already deleted.
+/// Succeeds for an unknown ID too: that message is already deleted.
 async fn delete(
-    _: ManageAssignments,
+    _: ManageMessages,
     Path(id): Path<Uuid>,
     DbConn(mut conn): DbConn,
 ) -> Result<StatusCode, AppError> {
