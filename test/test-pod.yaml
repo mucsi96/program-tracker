@@ -79,7 +79,7 @@ spec:
         # The image requires ROLES and AUD at startup, but with a fixture
         # config the tokens take roles and audience from mock-oidc.json.
         - name: ROLES
-          value: readPrograms,manageDevices
+          value: readPrograms,manageDevices,manageAssignments
         - name: SCP
           value: api-access
         - name: AUD

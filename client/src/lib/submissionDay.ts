@@ -3,7 +3,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
 
 /**
- * How long ago a program was submitted, in calendar days of the browser's
+ * How long ago something was submitted or sent, in calendar days of the browser's
  * time zone: "today", "yesterday", "3 days ago", "last week", "2 months ago".
  * A month counts as 30 days and a year as 365.
  */

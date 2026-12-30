@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api"
 import { languageNames, useProgram, type ProgramVersion } from "./api"
 import { Listing } from "./Listing"
 import { Screen } from "./Screen"
-import { submissionDay } from "./submissionDay"
+import { submissionDay } from "@/lib/submissionDay"
 
 /** A program at one of its versions, the latest unless `versionNumber` is given. */
 export function ProgramPage({

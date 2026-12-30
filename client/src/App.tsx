@@ -1,3 +1,6 @@
+import { AssignmentPage } from "@/assignments/AssignmentPage"
+import { AssignmentsPage } from "@/assignments/AssignmentsPage"
+import { NewAssignmentPage } from "@/assignments/NewAssignmentPage"
 import { AppLink } from "@/components/app-link"
 import {
   Empty,
@@ -16,14 +19,17 @@ export function App() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="flex items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 py-3 sm:px-6">
         <AppLink
           href="/"
           className="rounded-lg font-heading text-lg font-semibold text-strong-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           Program Tracker
         </AppLink>
-        <ProfileMenu />
+        <Navigation pathname={pathname} />
+        <div className="ml-auto">
+          <ProfileMenu />
+        </div>
       </header>
       <main className="mx-auto w-full max-w-7xl p-4 sm:p-6">
         <Page pathname={pathname} />
@@ -32,12 +38,48 @@ export function App() {
   )
 }
 
+const sections = [
+  { name: "Programs", href: "/", path: /^\/($|programs\/)/ },
+  { name: "Assignments", href: "/assignments", path: /^\/assignments($|\/)/ },
+]
+
+/** Below the app's name on a phone, beside it from `sm` up. */
+function Navigation({ pathname }: { pathname: string }) {
+  return (
+    <nav
+      aria-label="Main"
+      className="order-last w-full sm:order-none sm:w-auto"
+    >
+      <ul className="-mx-3 flex gap-1 sm:mx-0">
+        {sections.map(({ name, href, path }) => (
+          <li key={name}>
+            <AppLink
+              href={href}
+              aria-current={path.test(pathname) || undefined}
+              className="flex h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:text-strong-foreground"
+            >
+              {name}
+            </AppLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 /** `/programs/<id>`, or `/programs/<id>/versions/<number>` for one version. */
 const programPath = /^\/programs\/([^/]+)(?:\/versions\/(\d+))?$/
+/** `/assignments/<id>`. */
+const assignmentPath = /^\/assignments\/([^/]+)$/
 
 function Page({ pathname }: { pathname: string }) {
   if (pathname === "/") return <ProgramsPage />
   if (pathname === "/settings/devices") return <SettingsPage />
+  if (pathname === "/assignments") return <AssignmentsPage />
+  if (pathname === "/assignments/new") return <NewAssignmentPage />
+
+  const assignment = assignmentPath.exec(pathname)
+  if (assignment) return <AssignmentPage id={assignment[1]} />
 
   const program = programPath.exec(pathname)
   if (program) {
