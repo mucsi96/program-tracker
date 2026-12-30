@@ -34,7 +34,22 @@ test("Role is missing", async () => {
   expect(await request(token, "POST", "/api/assignments", { title: "Zahlen raten", text: "Los!" })).toEqual(
     forbidden,
   );
+  expect(await request(token, "PUT", `/api/assignments/${id}`, { title: "Zahlen raten", text: "Los!" })).toEqual(
+    forbidden,
+  );
+  expect(await request(token, "DELETE", `/api/assignments/${id}`)).toEqual(forbidden);
   expect((await getAssignments()).map(({ title }) => title)).toEqual(["Summe"]);
+});
+
+// The app offers changing only for an assignment it could load.
+test("changing an unknown assignment does not create it", async () => {
+  const path = "/api/assignments/00000000-0000-4000-8000-000000000000";
+
+  expect(await request(await getAccessToken(), "PUT", path, { title: "Summe", text: "Los!" })).toEqual({
+    status: 404,
+    body: { error: "Not found" },
+  });
+  expect(await getAssignments()).toEqual([]);
 });
 
 describe("Too long", () => {

@@ -24,7 +24,7 @@ const MAX_BODY: usize = 512 * KB;
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/assignments", get(list).post(send))
-        .route("/assignments/{id}", get(find))
+        .route("/assignments/{id}", get(find).put(change).delete(delete))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
@@ -103,4 +103,28 @@ async fn send(
     let content = Content::try_from(raw).map_err(AppError::BadRequest)?;
     let sent = store::insert(&mut conn, &content).await?;
     Ok((StatusCode::CREATED, Json(sent)))
+}
+
+/// Keeps the day it was sent.
+async fn change(
+    _: ManageAssignments,
+    Path(id): Path<Uuid>,
+    DbConn(mut conn): DbConn,
+    extract::Json(raw): extract::Json<RawContent>,
+) -> Result<Json<Assignment>, AppError> {
+    let content = Content::try_from(raw).map_err(AppError::BadRequest)?;
+    store::update(&mut conn, id, &content)
+        .await?
+        .map(Json)
+        .ok_or(AppError::NotFound)
+}
+
+/// Succeeds for an unknown ID too: that assignment is already deleted.
+async fn delete(
+    _: ManageAssignments,
+    Path(id): Path<Uuid>,
+    DbConn(mut conn): DbConn,
+) -> Result<StatusCode, AppError> {
+    store::delete(&mut conn, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

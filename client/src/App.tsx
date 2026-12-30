@@ -1,5 +1,6 @@
 import { AssignmentPage } from "@/assignments/AssignmentPage"
 import { AssignmentsPage } from "@/assignments/AssignmentsPage"
+import { EditAssignmentPage } from "@/assignments/EditAssignmentPage"
 import { NewAssignmentPage } from "@/assignments/NewAssignmentPage"
 import { AppLink } from "@/components/app-link"
 import {
@@ -69,8 +70,8 @@ function Navigation({ pathname }: { pathname: string }) {
 
 /** `/programs/<id>`, or `/programs/<id>/versions/<number>` for one version. */
 const programPath = /^\/programs\/([^/]+)(?:\/versions\/(\d+))?$/
-/** `/assignments/<id>`. */
-const assignmentPath = /^\/assignments\/([^/]+)$/
+/** `/assignments/<id>`, or `/assignments/<id>/edit` to change it. */
+const assignmentPath = /^\/assignments\/([^/]+)(\/edit)?$/
 
 function Page({ pathname }: { pathname: string }) {
   if (pathname === "/") return <ProgramsPage />
@@ -79,7 +80,15 @@ function Page({ pathname }: { pathname: string }) {
   if (pathname === "/assignments/new") return <NewAssignmentPage />
 
   const assignment = assignmentPath.exec(pathname)
-  if (assignment) return <AssignmentPage id={assignment[1]} />
+  if (assignment) {
+    const [, id, edit] = assignment
+    // Keyed, so what was written for one assignment never ends up in another.
+    return edit ? (
+      <EditAssignmentPage key={id} id={id} />
+    ) : (
+      <AssignmentPage id={id} />
+    )
+  }
 
   const program = programPath.exec(pathname)
   if (program) {

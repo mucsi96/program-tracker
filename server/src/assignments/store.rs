@@ -62,3 +62,27 @@ pub async fn insert(
         .get_result(conn)
         .await
 }
+
+/// The assignment as changed, or `None` when none has this ID.
+pub async fn update(
+    conn: &mut AsyncPgConnection,
+    id: Uuid,
+    content: &Content,
+) -> QueryResult<Option<Assignment>> {
+    diesel::update(assignments::table.find(id))
+        .set((
+            assignments::title.eq(&content.title),
+            assignments::text.eq(&content.text),
+        ))
+        .returning(Assignment::as_returning())
+        .get_result(conn)
+        .await
+        .optional()
+}
+
+pub async fn delete(conn: &mut AsyncPgConnection, id: Uuid) -> QueryResult<()> {
+    diesel::delete(assignments::table.find(id))
+        .execute(conn)
+        .await?;
+    Ok(())
+}
