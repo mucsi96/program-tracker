@@ -33,7 +33,7 @@ messages and keep the old names.
 ## 6. Notice unread messages
 
 - [x] 6.1 Add `read` to the `messages` table and to `GET /api/device/messages`, and add `PUT /api/device/messages/read` with its CSRF exemption; add the route to the `auth` skill; test-first with `api` tests for a new message, marking one of two, "Correct a message he has read", an unknown ID, a missing token and the owner's access token
-- [ ] 6.2 In `spectrum-launcher`, load the messages in the background and show the count and the color in the menu and in the list; mark a message as read when he switches to its text; test-first with unit tests for "Something is unread", "Read one", "Everything is read", "Only passed in the list", "Arrives while the menu is open" and "Read without a connection"; describe it in the README; install it on the Pi and verify "Arrives while the menu is open", "Read one" and that it is still read after a restart
+- [x] 6.2 In `spectrum-launcher`, load the messages in the background and show the count and the color in the menu and in the list; mark a message as read when he switches to its text; test-first with unit tests for "Something is unread", "Read one", "Everything is read", "Only passed in the list", "Arrives while the menu is open" and "Read without a connection"; describe it in the README; install it on the Pi and verify "Arrives while the menu is open", "Read one" and that it is still read after a restart
 
 ## 7. Print them
 
