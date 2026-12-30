@@ -39,7 +39,7 @@ pub fn app(state: AppState) -> Router {
                 policy.reject_missing_metadata();
             })
             // Once for all paths: a second call would replace the first.
-            .allowing([&programs::DEVICE_PATHS[..], &[messages::DEVICE_PATH]].concat()),
+            .allowing([programs::DEVICE_PATHS, messages::DEVICE_PATHS].concat()),
         );
     Router::new()
         .merge(health::routes())

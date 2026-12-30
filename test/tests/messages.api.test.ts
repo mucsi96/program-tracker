@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { getAccessToken } from "../auth.ts";
 import { createDeviceToken, createMessage, getMessages } from "../db.ts";
-import { listDeviceMessages } from "../device.ts";
+import { listDeviceMessages, markMessageRead } from "../device.ts";
 import { pod } from "../pod.ts";
 
 const KB = 1024;
@@ -94,8 +94,14 @@ describe("the device's list", () => {
       status: 200,
       challenge: undefined,
       body: [
-        { id: raten.id, title: "Zahlen raten", sentAt: "2026-12-26T09:00:00Z", text },
-        { id: summe.id, title: "Summe", sentAt: "2026-12-20T09:00:00Z", text: "Schreib ein Programm." },
+        { id: raten.id, title: "Zahlen raten", sentAt: "2026-12-26T09:00:00Z", text, read: false },
+        {
+          id: summe.id,
+          title: "Summe",
+          sentAt: "2026-12-20T09:00:00Z",
+          text: "Schreib ein Programm.",
+          read: false,
+        },
       ],
     });
   });
@@ -110,5 +116,58 @@ describe("the device's list", () => {
         body: { error: "Unauthorized" },
       });
     }
+  });
+});
+
+describe("marking a message as read", () => {
+  const marked = { status: 204, challenge: undefined, body: "" };
+
+  test("Read one: the other stays unread", async () => {
+    const { id } = await createMessage({ title: "Summe", sentAt: "2026-12-20T09:00:00Z" });
+    await createMessage({ title: "Zahlen raten", sentAt: "2026-12-26T09:00:00Z" });
+    const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+
+    expect(await markMessageRead(token, id)).toEqual(marked);
+
+    expect((await listDeviceMessages(token)).body).toMatchObject([
+      { title: "Zahlen raten", read: false },
+      { title: "Summe", read: true },
+    ]);
+  });
+
+  test("Correct a message he has read: it stays read", async () => {
+    const { id } = await createMessage({ title: "Zahlen raten", text: "Rate eine Zal." });
+    const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+    await markMessageRead(token, id);
+
+    const corrected = { title: "Zahlen raten", text: "Rate eine Zahl." };
+    expect((await request(await getAccessToken(), "PUT", `/api/messages/${id}`, corrected)).status).toBe(200);
+
+    expect((await listDeviceMessages(token)).body).toMatchObject([{ ...corrected, read: true }]);
+  });
+
+  // The owner deleted it while the Spectrum still showed it.
+  test("an unknown message succeeds and changes nothing", async () => {
+    await createMessage({ title: "Summe" });
+    const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+
+    expect(await markMessageRead(token, "00000000-0000-4000-8000-000000000000")).toEqual(marked);
+
+    expect((await listDeviceMessages(token)).body).toMatchObject([{ title: "Summe", read: false }]);
+  });
+
+  test("needs a device token: neither none nor the owner's access token will do", async () => {
+    const { id } = await createMessage({ title: "Summe" });
+    const { token } = await createDeviceToken({ name: "ZX Spectrum" });
+
+    for (const wrong of [null, await getAccessToken()]) {
+      expect(await markMessageRead(wrong, id)).toEqual({
+        status: 401,
+        challenge: "Bearer",
+        body: { error: "Unauthorized" },
+      });
+    }
+
+    expect((await listDeviceMessages(token)).body).toMatchObject([{ title: "Summe", read: false }]);
   });
 });
