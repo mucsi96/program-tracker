@@ -38,6 +38,6 @@ program what each stick and button does.
 - Only `mucsi96/zx-spectrum`: a second patch for Fuse, new modules in `spectrum-launcher` for the controller and the link to
   Fuse, small changes to `hub`, `technic_hub`, `menu` and `session`, an example program and the README.
 - New dependency: `evdev`, which is pure Rust.
-- On the Pi: Fuse is built again with both patches. A controller is needed; the plan assumes the GuliKit TT Pro with its USB
-  adapter.
+- On the Pi: Fuse is built again with both patches. A controller is needed; the plan assumes the 8BitDo Ultimate 2C Wireless
+  with its 2.4 GHz USB adapter.
 - Needs `color-technic-hubs` first, because programs address a hub by its color.

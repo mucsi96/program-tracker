@@ -67,7 +67,7 @@ the ones its port (1 to 4 for A to D). So 23 is always the green hub's port C, n
 | 7 | right trigger | 17, 18 | pressing the right, left stick |
 | 8 | left trigger | | |
 
-The four buttons are named by position, because the TT Pro can carry Nintendo's or Xbox's letters.
+The four buttons are named by position, because other controllers have other letters. The 8BitDo has Xbox's.
 
 Every input has the same scale as a motor: sticks and D-pad -100 to 100 with up and right positive, triggers 0 to 100,
 buttons 0 or 100. So anything can be connected to anything, and `OUT motor,IN input` works too. Values below 0 are read as 156 to
@@ -137,10 +137,13 @@ far longer than the socket.
 `evdev` reads any controller that Linux knows as a gamepad. A thread waits for its events and looks every 2 seconds for one while
 there is none. A dead zone of 12 % around the middle of a stick counts as 0, and the scale starts behind it.
 
-The **GuliKit TT Pro** is used with its USB adapter, in PC (XInput) mode. Linux's `xpad` driver handles it as an Xbox 360 controller,
-so nothing is special in the code. The adapter keeps the Pi's own Bluetooth free for the hubs. Of a sister model, the KK3 Max, there is
-a report of all inputs firing at once on Linux with the cable, but not with the adapter, so the cable is only for charging until 2.1
-has shown more.
+The **8BitDo Ultimate 2C Wireless** is used with its 2.4 GHz USB adapter. Linux's `xpad` driver knows it by name (USB ID `2dc8:310a`)
+and handles it as an Xbox 360 controller, so nothing is special in the code. The adapter keeps the Pi's own Bluetooth free for the
+hubs. It is also much faster than the controller's Bluetooth: Gamepadla measured 5.1 ms for buttons and 4.1 ms for sticks, instead of 15.2
+and 8.6 ms, on Windows. The similarly named Ultimate 2C Bluetooth is made for the Switch and is not meant here.
+
+Its extra buttons L4 and R4 can only repeat other buttons, so they get no numbers. Its left stick sits higher than the right one,
+which makes no difference for the numbers.
 
 ### Stopping brakes
 

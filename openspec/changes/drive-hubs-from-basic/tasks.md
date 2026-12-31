@@ -10,7 +10,7 @@ The work is in `mucsi96/zx-spectrum`. Each checkbox is ticked here in a pull req
 
 ## 2. Use a controller
 
-- [ ] 2.1 Try the GuliKit TT Pro on the Pi with `evtest`, through its adapter and with the cable: the driver, the code and range of every input, ghost inputs during 10 minutes at rest, and what arrives when it is switched off, out of reach and on again; write in the README how to pair it and in which mode; if switching it off reports nothing, stop here and decide about the controller
+- [ ] 2.1 Try the 8BitDo Ultimate 2C Wireless on the Pi with `evtest`, through its 2.4 GHz adapter and with the cable: the driver, the code and range of every input, unwanted inputs during 10 minutes at rest, and what arrives when it is switched off, out of reach and on again; write in the README how to connect it; if switching it off reports nothing, stop here and decide about the controller
 - [ ] 2.2 Add the `controller` module and let programs read it with `IN`; test-first with unit tests for the scale (sticks of different ranges, dead zone, triggers, D-pad, buttons) and for releasing everything when it is gone; add the inputs to the README; verify on the Pi "Button", "Stick at rest" and "Plugged in later"
 - [ ] 2.3 Add connections with their rules; test-first with unit tests for several motors and inputs, reversing, the sum and its limit, removing one and all, a direct power, the release rule, and connecting again while held; add them to the README with the example of the two triggers; verify on the Pi "Several sticks and hubs", "One input for two motors", "Two inputs for one motor", "Program is busy", "Controller is switched off" and "Hub is lost"
 
