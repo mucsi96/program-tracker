@@ -11,7 +11,7 @@ The work is in `mucsi96/zx-spectrum`. Each checkbox is ticked here in a pull req
 ## 2. Try it out with keys
 
 - [x] 2.1 Add the arrow keys, Space, and stopping when leaving; test-first with table-driven unit tests for choosing a port (skipping empty ones, both ends, the next hub, a hub with nothing plugged in, an unplugged selection) and for the speed steps (start, all six in both directions, the limit, slowing down, turning around, nothing plugged in, stopping everything), and by drawing direction and step to ratatui's `TestBackend`
-- [ ] 2.2 Install it on the Pi and verify with real motors and a light "Skip an empty port", "Selecting changes no motor", "Start and speed up", "Slow down and turn around", "Stop all" and "Leaving", that step 1 turns every motor we have, what motors do when the Pi loses power, and that the connection holds while a program is saved; write the finding about lost connections in the README and record the result in the pull request
+- [x] 2.2 Install it on the Pi and verify with real motors and a light "Skip an empty port", "Selecting changes no motor", "Start and speed up", "Slow down and turn around", "Stop all" and "Leaving", that step 1 turns every motor we have, what motors do when the Pi loses power, and that the connection holds while a program is saved; write the finding about lost connections in the README and record the result in the pull request
 
 ## Workflow follow-up
 
